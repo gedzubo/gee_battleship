@@ -1,0 +1,71 @@
+# Design guidelines
+
+The look is plain black and white: thin borders, no shadows, plenty of space.
+
+## Tools
+
+| Tool | Use it for |
+|---|---|
+| [daisyUI](https://daisyui.com/components/) | Components, such as `btn` and `card`. The theme is `lofi`. |
+| [Tailwind CSS](https://tailwindcss.com/docs) | Layout, spacing and text sizes |
+| [Lucide](https://lucide.dev/icons) | Icons, as classes: `<span class="icon-[lucide--ship] size-5" aria-hidden="true"></span>` |
+
+The same classes work on Hotwire and Vue pages. The theme and plugins are set up in `app/frontend/entrypoints/application.css`. The Iconify plugin for Tailwind provides the icon classes.
+
+## Rules
+
+- **Colour:** black, white and greys. Keep other colours for errors and warnings.
+- **Components:** look in daisyUI first, and write your own only if nothing fits.
+- **Theme colours:** use names such as `bg-base-100` and `border-base-content`, not `bg-white` or `border-black`, so the theme can change in one place.
+- **Buttons:** one `btn-primary` per page or dialog. The others use `btn-outline`.
+- **Header:** a light grey bar (`bg-base-200`), without a line under it.
+- **Pop-ups:** a `<dialog>` with daisyUI's `modal` class, opened by the `dialog` Stimulus controller.
+- **Layout:** one centred column. The match page may be wider.
+- **Text:** the system font. `text-3xl` for the page title, `text-xl` for section titles, normal size for the rest.
+- **Icons:** always next to text, or with an `aria-label` when an icon stands alone.
+
+## The grid
+
+Letters go down the side and numbers across the top, as in the boxed game. Our fleet, and letting ships touch, come from that version too. Pen-and-paper versions often put the letters on top.
+
+Show results by shape, not colour, so they work in black and white and for colour-blind players.
+
+| Cell | Looks like |
+|---|---|
+| Not shot at | Empty |
+| Selected | Thick black border |
+| Miss | Small dot |
+| Hit | Black cell with a white cross |
+| Your own ship | Grey |
+
+## Ships
+
+We draw our own ships as SVGs, seen from above and sized to the grid's cells. They stay sharp at any size, rotate easily and add no dependency. These are first drafts, to be finished when we build ship placement:
+
+![Draft drawings of the five ships](images/ship-drafts.svg)
+
+## Using other people's artwork
+
+Check the license before adding anything. Prefer CC0, which has no conditions. For licenses that require credit, such as CC BY, add the credit to the README in the same change.
+
+### What we looked at
+
+Checked in December 2026. None of these are used yet.
+
+| Resource | License | Could be used for |
+|---|---|---|
+| [game-icons.net](https://game-icons.net) | CC BY 3.0, credit required | Side-on icons beside ship names. Has no destroyer. |
+| [Sea Warfare set](https://opengameart.org/content/sea-warfare-set-ships-and-more) | CC0 | Reference for our drawings. All five ships from above, but as small, coloured pixel images. |
+| Kenney [impact](https://kenney.nl/assets/impact-sounds) and [sci-fi](https://kenney.nl/assets/sci-fi-sounds) sounds | CC0 | Hits, misses and sinkings (V2) |
+| Kenney [particle pack](https://kenney.nl/assets/particle-pack) | CC0 | Explosions and smoke (V2) |
+| [Hero Patterns](https://heropatterns.com) | CC BY 4.0, credit required | A water texture behind the grid |
+
+### Component libraries
+
+daisyUI won because its classes work on both Hotwire and Vue pages.
+
+| Library | Why not |
+|---|---|
+| shadcn-vue | Works only in Vue. |
+| Flowbite, Preline | Bring their own JavaScript, which would have to work alongside Turbo and Vue. |
+| Tailwind alone | Every component would have to be designed from scratch. |

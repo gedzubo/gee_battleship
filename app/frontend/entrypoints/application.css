@@ -1,0 +1,13 @@
+@import 'tailwindcss';
+
+/* Tailwind only includes the classes it finds, so tell it where the Rails templates are. */
+@source "../../views";
+@source "../../helpers";
+
+/* Components, in the black-and-white theme. */
+@plugin "daisyui" {
+  themes: lofi --default;
+}
+
+/* Icons as classes, such as icon-[lucide--ship]. */
+@plugin "@iconify/tailwind4";

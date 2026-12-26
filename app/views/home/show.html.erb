@@ -1,0 +1,29 @@
+<section class="card card-border bg-base-100" data-controller="dialog">
+  <div class="card-body gap-4">
+    <h1 class="text-3xl font-bold">Sink the other fleet</h1>
+    <p>A game of Battleship for two players. Hide your five ships, take turns shooting, and sink your opponent's fleet before they sink yours.</p>
+    <div class="card-actions">
+      <button type="button" class="btn btn-primary" data-action="dialog#open">
+        <span class="icon-[lucide--crosshair] size-5" aria-hidden="true"></span>
+        How to play
+      </button>
+      <%= link_to "Try the grid", vue_example_path, class: "btn btn-outline" %>
+      <%= link_to "Try real time", real_time_example_path, class: "btn btn-outline" %>
+    </div>
+  </div>
+
+  <dialog class="modal" data-dialog-target="dialog" aria-labelledby="how-to-play">
+    <div class="modal-box">
+      <h2 id="how-to-play" class="text-xl font-bold">How to play</h2>
+      <ol class="mt-4 list-decimal space-y-2 pl-5">
+        <li>Invite someone who is online. The match starts when they accept.</li>
+        <li>Place your five ships on the grid.</li>
+        <li>Take turns shooting, one shot at a time. You learn whether it hit or missed.</li>
+        <li>Sink the whole fleet to win.</li>
+      </ol>
+      <form method="dialog" class="modal-action">
+        <button class="btn btn-outline">Close</button>
+      </form>
+    </div>
+  </dialog>
+</section>

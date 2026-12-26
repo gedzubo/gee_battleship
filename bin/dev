@@ -1,0 +1,6 @@
+#!/usr/bin/env sh
+
+# Foreman gives the first process in Procfile.dev (Rails) this port.
+export PORT="${PORT:-3000}"
+
+exec bundle exec foreman start -f Procfile.dev "$@"

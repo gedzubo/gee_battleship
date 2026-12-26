@@ -1,0 +1,7 @@
+# Prettier formats the frontend code only. RuboCop formats the Ruby code.
+*
+!*/
+!app/frontend/**
+!test/frontend/**
+!*.config.js
+!*.config.ts

@@ -1,0 +1,10 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "paths": {
+      "~/*": ["./app/frontend/*"]
+    }
+  },
+  "include": ["app/frontend/**/*.ts", "app/frontend/**/*.vue", "test/frontend/**/*.ts", "vite.config.ts", "vitest.config.ts"]
+}

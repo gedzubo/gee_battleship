@@ -1,0 +1,19 @@
+<%# Layout for the Vue pages. The Hotwire pages use application.html.erb. %>
+<!DOCTYPE html>
+<html lang="en" data-theme="lofi">
+  <head>
+    <title data-inertia="title">Gee Battleship</title>
+    <%# Turbo and Inertia never share a page, so make Turbo load this one from scratch. %>
+    <meta name="turbo-visit-control" content="reload">
+    <%= render "layouts/head" %>
+    <%= vite_typescript_tag "inertia" %>
+  </head>
+
+  <body>
+    <%= render "layouts/header" %>
+
+    <main class="mx-auto max-w-3xl px-4 py-10">
+      <%= yield %>
+    </main>
+  </body>
+</html>
