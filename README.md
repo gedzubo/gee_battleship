@@ -1,5 +1,7 @@
 # Gee Battleship
 
+[![CI](https://github.com/gedzubo/gee_battleship/actions/workflows/ci.yml/badge.svg)](https://github.com/gedzubo/gee_battleship/actions/workflows/ci.yml)
+
 A two-player game of Battleship for the browser, built with Rails and Vue.
 
 Two people on separate devices place their ships and take turns shooting until one fleet is sunk. They can chat while they play.
