@@ -4,7 +4,10 @@ require "inertia_rails/minitest"
 class RealTimeExampleTest < ActionDispatch::IntegrationTest
   include ActionCable::TestHelper
 
-  setup { ExampleMessages.clear }
+  setup do
+    ExampleMessages.clear
+    sign_in_as users(:alice)
+  end
 
   test "saves a message and tells open pages" do
     assert_broadcasts "inertia:example_messages", 1 do

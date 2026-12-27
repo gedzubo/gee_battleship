@@ -1,8 +1,20 @@
 <header class="bg-base-200">
-  <div class="mx-auto flex max-w-3xl items-center px-4 py-4">
+  <div class="mx-auto flex max-w-3xl items-center justify-between px-4 py-4">
     <%= link_to root_path, class: "flex items-center gap-2 text-lg font-bold" do %>
       <span class="icon-[lucide--ship] size-6" aria-hidden="true"></span>
       Gee Battleship
+    <% end %>
+
+    <% if authenticated? %>
+      <div class="flex items-center gap-4">
+        <span class="flex items-center gap-2">
+          <span class="icon-[lucide--user] size-5" aria-hidden="true"></span>
+          <%= Current.user.username %>
+        </span>
+        <%= button_to "Log out", session_path, method: :delete, class: "btn btn-outline btn-sm" %>
+      </div>
+    <% elsif controller_name != "sessions" %>
+      <%= link_to "Log in", new_session_path, class: "btn btn-primary btn-sm" %>
     <% end %>
   </div>
 </header>

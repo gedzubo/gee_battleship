@@ -18,7 +18,7 @@ The same classes work on Hotwire and Vue pages. The theme and plugins are set up
 - **Components:** look in daisyUI first, and write your own only if nothing fits.
 - **Theme colours:** use names such as `bg-base-100` and `border-base-content`, not `bg-white` or `border-black`, so the theme can change in one place.
 - **Buttons:** one `btn-primary` per page or dialog. The others use `btn-outline`.
-- **Header:** a light grey bar (`bg-base-200`), without a line under it.
+- **Header:** a light grey bar (`bg-base-200`), without a line under it. The top right is for the user: their name and "Log out", or "Log in" for visitors.
 - **Pop-ups:** a `<dialog>` with daisyUI's `modal` class, opened by the `dialog` Stimulus controller.
 - **Layout:** one centred column. The match page may be wider.
 - **Text:** the system font. `text-3xl` for the page title, `text-xl` for section titles, normal size for the rest.

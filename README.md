@@ -54,6 +54,15 @@ bin/setup --skip-server  # install packages and prepare the database
 bin/dev                  # start the app at http://localhost:3000
 ```
 
+A new development database has two users to log in as. If yours is older, add them with `bin/rails db:seed`.
+
+| Username | Password |
+|---|---|
+| `alice` | `quiet-harbour-42` |
+| `bob` | `rusty-anchor-17` |
+
+To play both sides, log in as one of them in a private window.
+
 The app is made for desktop browsers and runs locally. It isn't deployed anywhere.
 
 ## Checks

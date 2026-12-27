@@ -4,10 +4,12 @@ class RealTimeExampleSystemTest < ApplicationSystemTestCase
   setup { ExampleMessages.clear }
 
   test "a message sent in one window appears in another" do
+    log_in_as users(:alice)
     visit real_time_example_path
     assert_text "Connected"
 
     using_session "second window" do
+      log_in_as users(:bob)
       visit real_time_example_path
       assert_text "Connected"
 

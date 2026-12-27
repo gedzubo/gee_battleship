@@ -12,6 +12,10 @@ _Avoid_: Game, session, room
 A person with an account, whether or not they are in a match.
 _Avoid_: Account, member
 
+**Session**:
+A user's login in one browser. It starts when they sign up or log in, and ends when they log out. A user can have several at once.
+_Avoid_: Using it for a match
+
 **Player**:
 A user taking part in a particular match. Each match has exactly two.
 _Avoid_: Participant
