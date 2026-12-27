@@ -9,7 +9,7 @@ Step 2 of [V1](../../docs/roadmap/v1.md): people can sign up, log in and log out
 - **Visitors** can open the home page, sign-up and login. Any other page sends them to login, then on to the page they asked for.
 - **Signing up** takes a username and the password twice, and logs the user in straight away.
 - **After signing up or logging in**, users go to the page they first asked for, or otherwise home. The lobby replaces home as the destination in step 3.
-- **The header**, at the top right, shows "Log in" and "Sign up" to visitors, except on those two pages. Logged-in users see their username and "Log out" there instead, on Hotwire and Vue pages.
+- **The header**, at the top right, shows "Sign up" and "Log in" to visitors, except on those two pages. Logged-in users see their username and "Log out" there instead, on Hotwire and Vue pages.
 
 ## Decisions
 
@@ -28,7 +28,7 @@ Step 2 of [V1](../../docs/roadmap/v1.md): people can sign up, log in and log out
 | A failed login says "Wrong username or password" | It doesn't reveal which was wrong. Sign-up does have to say when a name is taken. |
 | Say "sign up", "log in" and "log out" | The generator says "sign in", which is easy to confuse with "sign up". |
 | Put "Log in" and "Sign up" at the top right of the header, not on the home page | People commonly look there, and it stays put when the home page changes. |
-| "Sign up" is the solid button and "Log in" is outlined. Until sign-up exists, "Log in" is solid. | One main action per page, and the two are easy to tell apart. |
+| "Log in" is the solid button in the corner, with "Sign up" outlined to its left | People sign up once but log in many times. Wikipedia and Codeberg also put login last. Sites that put sign-up last, such as GitHub, are trying to attract new customers. |
 | Keep the class name `Session` | It is the Rails convention. The glossary separates it from a match. |
 
 ## Not included

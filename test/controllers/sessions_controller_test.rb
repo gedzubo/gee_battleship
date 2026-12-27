@@ -15,15 +15,28 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
     assert_select "header a", text: "Log in", count: 0
   end
 
-  test "the header links visitors to login, except on the login page itself" do
+  test "the header links visitors to login and sign-up, except on those pages" do
     get root_path
     assert_select "header a[href='#{new_session_path}']", "Log in"
+    assert_select "header a[href='#{new_user_path}']", "Sign up"
 
     get new_session_path
-    assert_select "header a", text: "Log in", count: 0
+    assert_select "header a", 1
+    assert_select "main a[href='#{new_user_path}']", "Sign up"
+
+    get new_user_path
+    assert_select "header a", 1
+    assert_select "main a[href='#{new_session_path}']", "Log in"
 
     log_in password: "wrong"
-    assert_select "header a", text: "Log in", count: 0
+    assert_select "header a", 1
+  end
+
+  test "sends logged-in users home from the login page" do
+    log_in
+
+    get new_session_path
+    assert_redirected_to root_path
   end
 
   test "doesn't say whether the username or the password was wrong" do

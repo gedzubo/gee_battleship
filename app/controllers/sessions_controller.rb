@@ -1,5 +1,6 @@
 class SessionsController < ApplicationController
   allow_unauthenticated_access only: %i[ new create ]
+  before_action :redirect_logged_in_users, only: %i[ new create ]
   rate_limit to: 10, within: 3.minutes, only: :create, with: -> { reject_login "Too many attempts. Try again in a few minutes.", :too_many_requests }
 
   def new
