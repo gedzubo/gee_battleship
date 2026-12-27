@@ -36,7 +36,7 @@ Step 1 of [V1](../../docs/roadmap/v1.md): get every tool working, record why eac
 
 | Workaround | Where | Remove when |
 |---|---|---|
-| Resets Chrome between browser tests, because Capybara 3.40 fails with Chrome 159 | `test/support/capybara_chrome_reset.rb` | A Capybara release fixes it |
+| Resets Chrome between browser tests, and retries when a page is replaced mid-check, because Capybara 3.40 fails with Chrome 159 | `test/support/capybara_chrome_reset.rb` | A Capybara release fixes it |
 | Forces newer versions of packages used by Vue Test Utils | `overrides` in `package.json` | `npm audit` passes without it |
 | Pins `@iconify/tailwind4` to 1.0.6 | `package.json` | A newer version passes `npm audit` |
 | Pins TypeScript to 6 | `package.json` | `vue-tsc` supports TypeScript 7 |

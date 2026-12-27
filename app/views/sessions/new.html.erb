@@ -1,0 +1,19 @@
+<% content_for :title, "Log in - Gee Battleship" %>
+
+<h1 class="text-3xl font-bold">Log in</h1>
+
+<%= form_with url: session_path, class: "mt-6 flex max-w-sm flex-col gap-4" do |form| %>
+  <div class="flex flex-col gap-1">
+    <%= form.label :username %>
+    <%= form.text_field :username, value: params[:username], required: true, autofocus: true, autocomplete: "username", autocapitalize: "none", spellcheck: false, class: "input w-full" %>
+  </div>
+
+  <div class="flex flex-col gap-1">
+    <%= form.label :password %>
+    <%= form.password_field :password, required: true, autocomplete: "current-password", class: "input w-full" %>
+  </div>
+
+  <%= form.submit "Log in", class: "btn btn-primary self-start" %>
+<% end %>
+
+<p class="mt-6">No account yet? <%= link_to "Sign up", new_user_path, class: "link" %></p>

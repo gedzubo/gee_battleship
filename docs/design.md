@@ -12,13 +12,23 @@ The look is plain black and white: thin borders, no shadows, plenty of space.
 
 The same classes work on Hotwire and Vue pages. The theme and plugins are set up in `app/frontend/entrypoints/application.css`. The Iconify plugin for Tailwind provides the icon classes.
 
+## Before building
+
+For anything people see or click, ask whether it is the right thing to build before building it:
+
+1. Who uses it, how often, and what matters most to them?
+2. How do similar sites handle it? Look at a few real ones, not only articles.
+3. Will it still make sense once the temporary parts of the page are gone?
+
+If the choice isn't obvious, record it in the feature's spec, with the reason.
+
 ## Rules
 
 - **Colour:** black, white and greys. Keep other colours for errors and warnings.
 - **Components:** look in daisyUI first, and write your own only if nothing fits.
 - **Theme colours:** use names such as `bg-base-100` and `border-base-content`, not `bg-white` or `border-black`, so the theme can change in one place.
 - **Buttons:** one `btn-primary` per page or dialog. The others use `btn-outline`.
-- **Header:** a light grey bar (`bg-base-200`), without a line under it.
+- **Header:** a light grey bar (`bg-base-200`), without a line under it. The top right is for the user: their name and "Log out", or "Sign up" and "Log in" for visitors. The button in the corner is the one people use most.
 - **Pop-ups:** a `<dialog>` with daisyUI's `modal` class, opened by the `dialog` Stimulus controller.
 - **Layout:** one centred column. The match page may be wider.
 - **Text:** the system font. `text-3xl` for the page title, `text-xl` for section titles, normal size for the rest.

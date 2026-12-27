@@ -1,0 +1,10 @@
+<%# Everyone's password is "foggy-lighthouse-58". %>
+<% password_digest = BCrypt::Password.create("foggy-lighthouse-58") %>
+
+alice:
+  username: Alice
+  password_digest: <%= password_digest %>
+
+bob:
+  username: Bob
+  password_digest: <%= password_digest %>

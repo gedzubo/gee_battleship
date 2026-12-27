@@ -2,6 +2,8 @@ require "test_helper"
 require "inertia_rails/minitest"
 
 class VueExampleTest < ActionDispatch::IntegrationTest
+  setup { sign_in_as users(:alice) }
+
   test "sends the rows and columns to the Vue page" do
     get vue_example_path
 

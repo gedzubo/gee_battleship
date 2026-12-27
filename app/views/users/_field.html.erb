@@ -1,0 +1,25 @@
+<%# locals: (form:, attribute:, hint: nil) %>
+<%# A label, the input from the block, then a hint and any mistakes. The input is linked to both for screen readers. %>
+<%
+  mistakes = form.object.errors.full_messages_for(attribute)
+  hint_id = form.field_id(attribute, :hint) if hint
+  mistakes_id = form.field_id(attribute, :mistakes) if mistakes.any?
+%>
+<div class="flex flex-col gap-1">
+  <%= form.label attribute %>
+  <%= yield({
+    required: true,
+    class: class_names("input w-full", "input-error": mistakes.any?),
+    aria: { invalid: mistakes.any?, describedby: [ hint_id, mistakes_id ].compact.join(" ").presence }
+  }) %>
+  <% if hint %>
+    <p id="<%= hint_id %>" class="text-sm"><%= hint %></p>
+  <% end %>
+  <% if mistakes.any? %>
+    <div id="<%= mistakes_id %>" class="text-sm font-bold">
+      <% mistakes.each do |mistake| %>
+        <p><%= mistake %></p>
+      <% end %>
+    </div>
+  <% end %>
+</div>

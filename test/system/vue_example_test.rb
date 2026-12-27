@@ -2,7 +2,7 @@ require "application_system_test_case"
 
 class VueExampleSystemTest < ApplicationSystemTestCase
   test "moves from a Hotwire page to a Vue page and back" do
-    visit root_path
+    log_in_as users(:alice)
     click_on "Try the grid"
 
     assert_selector "h1", text: "The grid"

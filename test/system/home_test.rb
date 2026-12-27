@@ -22,8 +22,8 @@ class HomeSystemTest < ApplicationSystemTestCase
   test "applies the theme and icons" do
     visit root_path
 
-    button = find_button("How to play")
-    icon = button.find("span", visible: :all)
+    button = find_link("Log in")
+    icon = find_button("How to play").find("span", visible: :all)
 
     assert_not_equal "rgba(0, 0, 0, 0)", button.style("background-color")["background-color"]
     assert_match "data:image/svg+xml", icon.style("mask-image")["mask-image"]

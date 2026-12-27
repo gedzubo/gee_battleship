@@ -6,7 +6,7 @@ A two-player game of Battleship for the browser, built with Rails and Vue.
 
 Two people on separate devices place their ships and take turns shooting until one fleet is sunk. They can chat while they play.
 
-**Status:** early development. The project is set up and has working demos of the grid and live updates, but you can't play a match yet. Accounts come next.
+**Status:** early development. You can sign up and log in, and there are demos of the grid and live updates, but you can't play a match yet. The lobby comes next.
 
 ![The 10×10 grid with cell B7 selected](docs/images/grid.png)
 
@@ -14,12 +14,13 @@ Two people on separate devices place their ships and take turns shooting until o
 
 **Working now**
 
+- Accounts with a username and password
 - A 10×10 grid where you can select a cell
 - A demo of messages appearing live in another browser window
 
 **Planned for version 1**
 
-- Accounts, and a lobby that shows who is online
+- A lobby that shows who is online
 - Invitations to a match
 - Placing ships by dragging them, or at random
 - Taking turns to shoot, with hits, misses and sunk ships shown live
@@ -53,6 +54,15 @@ Then, in the project folder:
 bin/setup --skip-server  # install packages and prepare the database
 bin/dev                  # start the app at http://localhost:3000
 ```
+
+A new development database has two users to log in as. If yours is older, add them with `bin/rails db:seed`.
+
+| Username | Password |
+|---|---|
+| `alice` | `quiet-harbour-42` |
+| `bob` | `rusty-anchor-17` |
+
+To play both sides, log in as one of them in a private window.
 
 The app is made for desktop browsers and runs locally. It isn't deployed anywhere.
 

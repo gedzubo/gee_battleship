@@ -1,0 +1,21 @@
+<% content_for :title, "Sign up - Gee Battleship" %>
+
+<h1 class="text-3xl font-bold">Sign up</h1>
+
+<%= form_with model: @user, class: "mt-6 flex max-w-sm flex-col gap-4" do |form| %>
+  <%= render "field", form:, attribute: :username, hint: "3 to 20 letters, digits or underscores. Visible to others." do |options| %>
+    <%= form.text_field :username, autofocus: true, autocomplete: "username", autocapitalize: "none", spellcheck: false, **options %>
+  <% end %>
+
+  <%= render "field", form:, attribute: :password, hint: "At least 8 characters. It can't be reset by email, so keep it somewhere safe." do |options| %>
+    <%= form.password_field :password, autocomplete: "new-password", **options %>
+  <% end %>
+
+  <%= render "field", form:, attribute: :password_confirmation do |options| %>
+    <%= form.password_field :password_confirmation, autocomplete: "new-password", **options %>
+  <% end %>
+
+  <%= form.submit "Sign up", class: "btn btn-primary self-start" %>
+<% end %>
+
+<p class="mt-6">Already have an account? <%= link_to "Log in", new_session_path, class: "link" %></p>

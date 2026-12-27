@@ -8,5 +8,16 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
     # Lets tests read the browser console.
     options.logging_prefs = { browser: "ALL" }
+    # Chrome's warning about leaked passwords covers the page after a login, and swallows clicks.
+    options.add_preference("profile.password_manager_leak_detection", false)
   end
+
+  private
+    def log_in_as(user)
+      visit new_session_path
+      fill_in "Username", with: user.username
+      fill_in "Password", with: "foggy-lighthouse-58"
+      click_on "Log in"
+      assert_button "Log out"
+    end
 end
