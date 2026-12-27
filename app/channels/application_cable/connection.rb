@@ -1,16 +1,10 @@
 module ApplicationCable
+  # Belongs to a session, not a user, so that logging out in one browser leaves the user's others connected.
   class Connection < ActionCable::Connection::Base
-    identified_by :current_user
+    identified_by :current_session
 
     def connect
-      set_current_user || reject_unauthorized_connection
+      self.current_session = Session.find_by(id: cookies.signed[:session_id]) || reject_unauthorized_connection
     end
-
-    private
-      def set_current_user
-        if session = Session.find_by(id: cookies.signed[:session_id])
-          self.current_user = session.user
-        end
-      end
   end
 end

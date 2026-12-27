@@ -1,6 +1,6 @@
 # Tie live connections to sessions
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01
 
 ## Why
@@ -14,9 +14,9 @@ A WebSocket that is already open survives logout. The lobby would then show the 
 
 ## Done when
 
-- [ ] A connection without a valid session is rejected
-- [ ] Channels can read the current user
-- [ ] Logging out closes the connections in every tab of that browser
-- [ ] The same user stays connected in another browser
-- [ ] Live props and the handwritten channel both still work when logged in
-- [ ] `bin/ci` passes
+- [x] A connection without a valid session is rejected
+- [x] Channels can read the current user
+- [x] Logging out closes the connections in every tab of that browser
+- [x] The same user stays connected in another browser
+- [x] Live props and the handwritten channel both still work when logged in
+- [x] `bin/ci` passes
