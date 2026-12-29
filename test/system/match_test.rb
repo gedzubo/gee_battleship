@@ -7,6 +7,7 @@ class MatchSystemTest < ApplicationSystemTestCase
   end
 
   test "starting a match and resigning" do
+    using_session("bob") { assert_button "Invite Alice" }
     click_on "Invite Bob"
     using_session "bob" do
       click_on "Accept Alice's invitation"

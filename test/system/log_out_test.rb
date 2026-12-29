@@ -57,6 +57,25 @@ class LogOutSystemTest < ApplicationSystemTestCase
     assert_no_selector ".turbo-progress-bar"
   end
 
+  test "the message stops a refresh that had already started" do
+    log_in_as users(:alice)
+    wait_until { users(:alice).online? }
+    sleep 0.5 # Let the refresh on connecting finish.
+    execute_script <<~JS
+      document.addEventListener('turbo:before-fetch-request', (event) => {
+        event.preventDefault()
+        setTimeout(() => event.detail.resume(), 1500)
+      }, { once: true })
+      Turbo.visit(location.href, { action: 'replace' })
+    JS
+
+    users(:alice).sessions.destroy_all
+    assert_selector "dialog:modal", text: "You have logged out"
+    sleep 2
+    assert_selector "dialog:modal", text: "You have logged out"
+    assert_no_selector ".turbo-progress-bar"
+  end
+
   test "the message stays on a match page that missed an update while it was hidden" do
     log_in_as users(:alice)
     match_tab = open_new_window

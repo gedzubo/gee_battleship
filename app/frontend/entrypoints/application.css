@@ -11,3 +11,8 @@
 
 /* Icons as classes, such as icon-[lucide--ship]. */
 @plugin "@iconify/tailwind4";
+
+/* The logout notice stops updates part way, which would leave Turbo's loading bar on the page. */
+:root:has(#logged-out:modal) .turbo-progress-bar {
+  display: none;
+}

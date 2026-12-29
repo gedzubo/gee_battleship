@@ -35,3 +35,26 @@ SQLite's `NOCASE` collation makes the username column ignore case, both in looku
 The generator identifies each WebSocket connection by user. We identify it by session, meaning one login in one browser. An open connection doesn't notice a logout by itself, so ending a session closes its connections. Closing them by user would also disconnect that person's other devices.
 
 Channels get the user through the session, with `current_user`.
+
+## Knowing who is online
+
+A user is online while at least one of their connections counts. Each open page has a row in `live_connections` with the time when it stops counting:
+
+- **While the page is open**, the server asks every 10 seconds whether it is still there. Each reply moves the time to 25 seconds from then.
+- **When the page closes**, the time moves to 5 seconds from then. That is long enough to refresh or change page without appearing to leave.
+- **After a logout**, the session's rows are deleted immediately.
+
+The heartbeat goes both ways because Action Cable's own ping only tells the browser that the server is there. The server may never hear about a lost network or a sleeping laptop. The browser replies to a message instead of using a timer, because browsers slow down timers in background tabs.
+
+Nothing happens by itself when a row expires, so every open page's connection checks for expired rows every 2 seconds. Pages that show who is online are always connected, so no background job is needed. The cost is a small, regular load on the database for each open page.
+
+Browsers can keep a page for the Back button with its WebSocket still open. The heartbeat therefore stops when the user leaves a page, and starts again if they return to it.
+
+## Lobbies fetch themselves again
+
+Every user's lobby is different, so Rails only signals that something changed. Each browser then fetches its own copy, and Turbo changes just the parts that differ. Live props work in the same way on the match page.
+
+A signal can get lost in two ways, and both are covered:
+
+- **While a page is loading or disconnected**, it hears nothing. Each new subscription therefore gets one extra signal.
+- **While a page is already refreshing**, Turbo ignores further signals. `app/frontend/lib/refresh.js` makes them wait instead.

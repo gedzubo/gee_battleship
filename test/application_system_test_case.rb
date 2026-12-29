@@ -5,6 +5,9 @@ require_relative "support/capybara_chrome_reset"
 Capybara.enable_aria_label = true
 
 class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
+  # Two at a time, because each test starts one or more copies of Chrome.
+  parallelize(workers: 2, threshold: 5)
+
   driven_by :selenium, using: :headless_chrome, screen_size: [ 1400, 1400 ] do |options|
     # Lets tests read the browser console.
     options.logging_prefs = { browser: "ALL" }
