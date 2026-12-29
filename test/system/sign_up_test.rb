@@ -16,7 +16,7 @@ class SignUpSystemTest < ApplicationSystemTestCase
     fill_in "Password confirmation", with: "foggy-lighthouse-58"
     click_on "Sign up"
     assert_selector "header", text: "Sea_Wolf"
-    assert_selector "h1", text: "Sink the other fleet"
+    assert_selector "h1", text: "Lobby"
   end
 
   test "two people sign up in separate browsers, and one logging out leaves the other logged in" do
@@ -26,7 +26,7 @@ class SignUpSystemTest < ApplicationSystemTestCase
     [ [ :default, "Sea_Wolf" ], [ "second person", "Old_Salt" ] ].each do |browser, username|
       using_session browser do
         assert_selector "header", text: username
-        click_on "Try the grid"
+        visit vue_example_path
         assert_selector "h1", text: "The grid"
         assert_selector "header", text: username
       end

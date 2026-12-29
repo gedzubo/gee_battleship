@@ -3,6 +3,7 @@ import { cable } from '@hotwired/turbo-rails'
 import '~/controllers'
 import { consumer } from '~/lib/cable'
 import { updateHeartbeat } from '~/lib/heartbeat'
+import '~/lib/refresh'
 
 // Turbo would otherwise open a second WebSocket.
 cable.setConsumer(consumer)

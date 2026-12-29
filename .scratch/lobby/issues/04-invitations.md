@@ -11,6 +11,7 @@ Both users have to agree before a match starts. Accepting comes in ticket 05, wi
 
 - The server checks every rule, because a page can be out of date by the time someone clicks.
 - Delete an invitation once it has been declined or cancelled. Nothing needs its history.
+- The lobby refreshes itself on connecting and after every change, which removes flash messages. Messages here have to survive that.
 
 ## Done when
 
