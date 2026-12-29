@@ -15,6 +15,7 @@ Both users have to agree before a match starts. Accepting comes in ticket 05, wi
 
 ## Done when
 
+- [ ] Each invitation shows whether the other user is online, with the green or grey circle
 - [ ] A user can invite another online user, and have several invitations pending
 - [ ] Both lobbies show the invitation without a refresh, and still show it after either user goes offline and returns
 - [ ] The inviter can cancel, and the invited user can decline

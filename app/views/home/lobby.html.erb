@@ -13,8 +13,8 @@
   <% if @online_users.any? %>
     <ul class="mt-4 divide-y divide-base-300 border-y border-base-300">
       <% @online_users.each do |user| %>
-        <li id="<%= dom_id(user) %>" class="flex items-center gap-2 py-3">
-          <span class="icon-[lucide--user] size-5" aria-hidden="true"></span>
+        <li id="<%= dom_id(user) %>" class="flex items-center gap-3 py-3">
+          <%= render "users/online_status", online: true %>
           <%= user.username %>
         </li>
       <% end %>

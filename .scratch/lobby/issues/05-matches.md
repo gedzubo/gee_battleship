@@ -20,7 +20,7 @@ Accepting an invitation has to lead somewhere, and players need a way out so tha
 - [ ] Inviting someone who has already invited you starts the match
 - [ ] A user can never have two open matches, even with simultaneous acceptances
 - [ ] Users in a match are listed last, marked "In a match", and can't be invited. During your own match, no "Invite" buttons are shown.
-- [ ] The match page shows the opponent, whether they are online, updating live, and an empty grid
+- [ ] The match page shows the opponent, whether they are online, with the green or grey circle, updating live, and an empty grid
 - [ ] "Resign" asks for confirmation, and then both players see the result without a refresh
 - [ ] The lobby shows the open match first and finished matches last, newest first, with a link to each
 - [ ] Anyone other than the two players gets a "not found" page

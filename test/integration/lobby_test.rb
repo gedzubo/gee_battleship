@@ -17,6 +17,7 @@ class LobbyTest < ActionDispatch::IntegrationTest
 
     assert_select "h1", "Lobby"
     assert_equal %w[ Bob carol Dave zoe ], css_select("[aria-labelledby=online-users] li").map { |item| item.text.strip }
+    assert_select "[aria-labelledby=online-users] li [aria-label=Online]", 4
   end
 
   test "says when nobody else is online" do
