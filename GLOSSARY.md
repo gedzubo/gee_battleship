@@ -25,11 +25,11 @@ The other player in the same match.
 _Avoid_: Enemy
 
 **Online**:
-The state of a user who is currently connected.
+The state of a user who is connected in at least one browser. A connection lost for only a few seconds doesn't count as leaving, but logging out does.
 _Avoid_: Active, logged in
 
 **Invitation**:
-One user's request for another to play a match. The match exists only once the invitation is accepted.
+One user's request for another to play a match. It stays until it is accepted, declined or cancelled, even if either user goes offline. The match exists only once the invitation is accepted, and inviting someone who has already invited you accepts theirs.
 _Avoid_: Challenge, request
 
 **Lobby**:
