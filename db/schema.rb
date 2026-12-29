@@ -10,7 +10,14 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_162602) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_100000) do
+  create_table "live_connections", id: :string, force: :cascade do |t|
+    t.integer "session_id", null: false
+    t.datetime "expires_at", null: false
+    t.index ["expires_at"], name: "index_live_connections_on_expires_at"
+    t.index ["session_id"], name: "index_live_connections_on_session_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -28,5 +35,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_162602) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "live_connections", "sessions"
   add_foreign_key "sessions", "users"
 end
