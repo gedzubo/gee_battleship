@@ -21,12 +21,13 @@ class LiveConnection < ApplicationRecord
       users = transaction do
         User.where(id: Session.where(id: expired.select(:session_id)).select(:user_id)).to_a.tap { expired.delete_all }
       end
-      users.each { |user| announce_change unless user.online? }
+      users.each { |user| announce_change(user) unless user.online? }
     end
 
-    # Tells open pages to fetch the list of online users again.
-    def announce_change
-      Turbo::StreamsChannel.broadcast_refresh_to("online_users")
+    # Updates every lobby, and the user's match page on their opponent's screen.
+    def announce_change(user)
+      Lobby.refresh_all
+      InertiaRails.broadcast(user, :online)
     end
   end
 
@@ -34,7 +35,7 @@ class LiveConnection < ApplicationRecord
   def keep_open
     was_online = session.user.online?
     self.class.upsert({ id:, session_id:, expires_at: TIME_TO_REPLY.from_now })
-    self.class.announce_change unless was_online
+    self.class.announce_change(session.user) unless was_online
   rescue ActiveRecord::InvalidForeignKey
     # The user has logged out, so there is nothing to keep open.
   end

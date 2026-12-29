@@ -49,6 +49,29 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
     assert_empty pairs
   end
 
+  test "the invited user accepts" do
+    patch invitation_path(Invitation.create!(inviter: @bob, invitee: @alice))
+
+    assert_redirected_to match_path(Match.last)
+    assert @alice.in_match?
+    assert @bob.in_match?
+  end
+
+  test "the inviter can't accept for the other user" do
+    patch invitation_path(Invitation.create!(inviter: @alice, invitee: @bob))
+
+    assert_response :unprocessable_content
+    assert_equal 0, Match.count
+  end
+
+  test "inviting someone who has already invited you starts the match" do
+    Invitation.create!(inviter: @bob, invitee: @alice)
+    post invitations_path(user_id: @bob.id)
+
+    assert_redirected_to match_path(Match.last)
+    assert_empty pairs
+  end
+
   test "nobody else can touch an invitation" do
     delete invitation_path(Invitation.create!(inviter: @bob, invitee: @carol))
 

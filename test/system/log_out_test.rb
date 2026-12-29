@@ -57,6 +57,28 @@ class LogOutSystemTest < ApplicationSystemTestCase
     assert_no_selector ".turbo-progress-bar"
   end
 
+  test "the message stays on a match page that missed an update while it was hidden" do
+    log_in_as users(:alice)
+    match_tab = open_new_window
+    within_window match_tab do
+      visit match_path(Match.start(users(:alice), users(:bob)))
+      assert_selector "[aria-label=Offline]"
+    end
+    wait_until { LiveConnection.count == 2 }
+
+    within_window open_new_window do
+      visit root_path
+      LiveConnection.open(users(:bob).sessions.create!)
+      click_on "Log out"
+      assert_text "You have logged out."
+    end
+
+    within_window match_tab do
+      sleep 1 # Long enough to fetch the update that it missed.
+      assert_selector "dialog:modal", text: "You have logged out"
+    end
+  end
+
   test "going back to a page from before logging out shows the message" do
     log_in_as users(:alice)
     visit real_time_example_path

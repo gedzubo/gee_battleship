@@ -12,6 +12,6 @@ class Session < ApplicationRecord
     end
 
     def announce_departure
-      LiveConnection.announce_change unless user.online?
+      LiveConnection.announce_change(user) unless user.online?
     end
 end

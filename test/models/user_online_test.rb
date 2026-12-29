@@ -114,6 +114,6 @@ class UserOnlineTest < ActiveSupport::TestCase
   end
 
   private
-    def assert_announced(&) = assert_broadcasts("online_users", 1, &)
-    def assert_not_announced(&) = assert_no_broadcasts("online_users", &)
+    def assert_announced(&) = assert_broadcasts("lobbies", 1, &)
+    def assert_not_announced(&) = assert_no_broadcasts("lobbies", &)
 end

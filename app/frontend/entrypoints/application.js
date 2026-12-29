@@ -4,6 +4,7 @@ import '~/controllers'
 import { consumer } from '~/lib/cable'
 import { updateHeartbeat } from '~/lib/heartbeat'
 import '~/lib/refresh'
+import '~/lib/visit'
 
 // Turbo would otherwise open a second WebSocket.
 cable.setConsumer(consumer)

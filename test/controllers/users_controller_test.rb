@@ -12,11 +12,11 @@ class UsersControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "goes on to the page the visitor first asked for" do
-    get vue_example_path
+    get real_time_example_path
     assert_redirected_to new_session_path
 
     sign_up
-    assert_redirected_to vue_example_path
+    assert_redirected_to real_time_example_path
   end
 
   test "shows each mistake next to its field and keeps the username" do

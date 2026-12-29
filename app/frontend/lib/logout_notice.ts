@@ -9,9 +9,10 @@ export function showLogoutNotice() {
   dialog.addEventListener('close', showLogoutNotice, { once: true })
 }
 
-// Lobbies refresh when someone goes offline. Here that is this user, and the notice would be lost.
-// Stop new refreshes, and the result of one that had already started.
-for (const name of ['turbo:before-visit', 'turbo:before-render']) {
+// Pages still try to update, such as a lobby when this user goes offline, or a match page that was hidden.
+// Rails would answer with a page for visitors, and the notice would be lost.
+// Stop new requests, and in Turbo also the result of one that had already started.
+for (const name of ['turbo:before-visit', 'turbo:before-render', 'inertia:before']) {
   document.addEventListener(name, (event) => {
     if (document.querySelector('#logged-out:modal')) event.preventDefault()
   })

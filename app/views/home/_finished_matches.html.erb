@@ -1,0 +1,15 @@
+<%# locals: (players:) -%>
+<section class="mt-8" aria-labelledby="finished-matches">
+  <h2 id="finished-matches" class="text-xl font-bold">Finished matches</h2>
+
+  <ul class="mt-4 divide-y divide-base-300 border-y border-base-300">
+    <% players.each do |player| %>
+      <li id="<%= dom_id(player.match) %>" class="flex items-center gap-3 py-3">
+        <span class="flex-1"><%= player.opponent.user.username %></span>
+        <span class="flex-1"><%= player.won? ? "You won" : "You lost" %></span>
+        <span class="flex-1"><%= player.match.finished_at.strftime("%-d %B %Y") %></span>
+        <%= link_to "View", match_path(player.match), class: "btn btn-outline btn-sm", aria: { label: "View match against #{player.opponent.user.username}" } %>
+      </li>
+    <% end %>
+  </ul>
+</section>

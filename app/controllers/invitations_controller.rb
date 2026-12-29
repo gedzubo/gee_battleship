@@ -4,9 +4,18 @@ class InvitationsController < ApplicationController
 
     if save(invitation)
       redirect_to root_path
+    elsif invitation_from_them = Current.user.received_invitations.find_by(inviter: invitation.invitee)
+      accept invitation_from_them
     else
       explain invitation.errors.full_messages.first
     end
+  end
+
+  # The invited user accepts.
+  def update
+    accept Current.user.received_invitations.find(params[:id])
+  rescue ActiveRecord::RecordNotFound
+    explain "That invitation is no longer there."
   end
 
   # The inviter cancels, and the invited user declines.
@@ -19,6 +28,12 @@ class InvitationsController < ApplicationController
   end
 
   private
+    def accept(invitation)
+      redirect_to match_path(invitation.accept), status: :see_other
+    rescue ActiveRecord::RecordNotUnique
+      explain "One of you is already in a match."
+    end
+
     # A second click can arrive between the model's check and the save.
     def save(invitation)
       invitation.save
@@ -30,7 +45,7 @@ class InvitationsController < ApplicationController
     # The page was out of date, so update it as well.
     def explain(text)
       render status: :unprocessable_content, turbo_stream: [
-        turbo_stream.append(LobbyMessage::TARGET, partial: "home/message", locals: { id: "problem", text: }),
+        turbo_stream.append(Lobby::MESSAGES, partial: "home/message", locals: { id: "problem", text: }),
         turbo_stream.refresh(request_id: nil)
       ]
     end

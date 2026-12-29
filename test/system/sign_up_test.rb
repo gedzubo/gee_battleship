@@ -26,15 +26,15 @@ class SignUpSystemTest < ApplicationSystemTestCase
     [ [ :default, "Sea_Wolf" ], [ "second person", "Old_Salt" ] ].each do |browser, username|
       using_session browser do
         assert_selector "header", text: username
-        visit vue_example_path
-        assert_selector "h1", text: "The grid"
+        visit real_time_example_path
+        assert_selector "h1", text: "Real time"
         assert_selector "header", text: username
       end
     end
 
     click_on "Log out"
     assert_text "You have logged out."
-    visit vue_example_path
+    visit real_time_example_path
     assert_selector "h1", text: "Log in"
 
     using_session "second person" do
