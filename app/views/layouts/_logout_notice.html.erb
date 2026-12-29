@@ -1,0 +1,10 @@
+<%# Opened by the heartbeat when the user has logged out in another tab. %>
+<dialog id="logged-out" class="modal" aria-labelledby="logged-out-title">
+  <div class="modal-box">
+    <h2 id="logged-out-title" class="text-xl font-bold">You have logged out</h2>
+    <p class="mt-4">Log in again to continue.</p>
+    <div class="modal-action">
+      <%= link_to "Log in", new_session_path, class: "btn btn-primary", data: { turbo: false } %>
+    </div>
+  </div>
+</dialog>

@@ -1,6 +1,9 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { consumer } from '~/lib/cable'
 import { updateHeartbeat } from '~/lib/heartbeat'
+import { showLogoutNotice } from '~/lib/logout_notice'
+
+vi.mock('~/lib/logout_notice', () => ({ showLogoutNotice: vi.fn() }))
 
 const subscription = { perform: vi.fn(), unsubscribe: vi.fn() }
 const create = vi.spyOn(consumer.subscriptions, 'create')
@@ -53,4 +56,23 @@ test('stops when the browser leaves the page, and starts again if Back returns t
 
   window.dispatchEvent(new Event('pageshow'))
   expect(create).toHaveBeenCalledTimes(2)
+})
+
+test('says so when the session has ended, but not when only the network has gone', () => {
+  showPage('1')
+  const [, callbacks] = create.mock.calls[0]
+
+  callbacks!.disconnected!({ willAttemptReconnect: true })
+  expect(showLogoutNotice).not.toHaveBeenCalled()
+
+  callbacks!.disconnected!({ willAttemptReconnect: false })
+  expect(showLogoutNotice).toHaveBeenCalledOnce()
+})
+
+test('stops in the tab where the user logs out, which shows the login page instead', () => {
+  showPage('1')
+  document.body.innerHTML = '<form data-log-out></form>'
+  document.querySelector('form')!.dispatchEvent(new Event('submit', { bubbles: true }))
+
+  expect(subscription.unsubscribe).toHaveBeenCalledOnce()
 })

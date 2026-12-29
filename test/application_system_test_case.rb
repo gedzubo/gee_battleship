@@ -20,4 +20,13 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
       click_on "Log in"
       assert_button "Log out"
     end
+
+    # For changes that the page doesn't show.
+    def wait_until(seconds: 5)
+      deadline = Time.current + seconds
+      until yield
+        flunk "Still waiting after #{seconds} seconds" if Time.current > deadline
+        sleep 0.1
+      end
+    end
 end

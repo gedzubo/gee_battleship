@@ -33,13 +33,4 @@ class OnlineSystemTest < ApplicationSystemTestCase
     assert_text "You have logged out."
     assert_not users(:alice).online?
   end
-
-  private
-    def wait_until(seconds: 5)
-      deadline = Time.current + seconds
-      until yield
-        flunk "Still waiting after #{seconds} seconds" if Time.current > deadline
-        sleep 0.1
-      end
-    end
 end

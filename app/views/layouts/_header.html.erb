@@ -11,7 +11,7 @@
           <span class="icon-[lucide--user] size-5" aria-hidden="true"></span>
           <%= Current.user.username %>
         </span>
-        <%= button_to "Log out", session_path, method: :delete, class: "btn btn-outline btn-sm" %>
+        <%= button_to "Log out", session_path, method: :delete, class: "btn btn-outline btn-sm", form: { data: { log_out: true } } %>
       </div>
     <% elsif !controller_name.in?(%w[ sessions users ]) %>
       <div class="flex items-center gap-2">

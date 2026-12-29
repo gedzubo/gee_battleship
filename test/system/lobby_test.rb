@@ -27,7 +27,7 @@ class LobbySystemTest < ApplicationSystemTestCase
 
   test "a change that arrives while the page is already refreshing isn't lost" do
     log_in_as users(:alice)
-    assert_selector "turbo-cable-stream-source[connected]", visible: :all
+    wait_until { users(:alice).online? }
     sleep 0.5 # Let the refresh on connecting finish.
 
     requests = evaluate_async_script(<<~JS)
