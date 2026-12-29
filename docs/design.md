@@ -20,6 +20,8 @@ For anything people see or click, ask whether it is the right thing to build bef
 2. How do similar sites handle it? Look at a few real ones, not only articles.
 3. Will it still make sense once the temporary parts of the page are gone?
 
+For a new screen, show rough pictures of two or three options before building, and name the pattern each one uses.
+
 If the choice isn't obvious, record it in the feature's spec, with the reason.
 
 ## Rules
