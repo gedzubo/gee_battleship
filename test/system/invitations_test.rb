@@ -8,17 +8,17 @@ class InvitationsSystemTest < ApplicationSystemTestCase
 
   test "inviting, declining, inviting again and cancelling" do
     click_on "Invite Bob"
-    assert_invitation "You invited Bob"
+    assert_invitation "Bob", "You invited them"
     assert_no_button "Invite Bob"
 
     using_session "bob" do
-      assert_invitation "Alice invited you"
+      assert_invitation "Alice", "Invited you"
       assert_no_button "Invite Alice"
       click_on "Decline"
-      assert_no_text "Alice invited you"
+      assert_no_text "Invited you"
     end
 
-    assert_no_text "You invited Bob"
+    assert_no_text "You invited them"
     assert_text "Bob declined your invitation."
 
     # The message outlasts the lobby's updates, until it is closed or no longer true.
@@ -28,27 +28,27 @@ class InvitationsSystemTest < ApplicationSystemTestCase
     assert_text "Bob declined your invitation."
 
     click_on "Invite Bob"
-    assert_invitation "You invited Bob"
+    assert_invitation "Bob", "You invited them"
     assert_no_text "Bob declined your invitation."
 
-    using_session("bob") { assert_invitation "Alice invited you" }
+    using_session("bob") { assert_invitation "Alice", "Invited you" }
     click_on "Cancel"
     assert_button "Invite Bob"
-    using_session("bob") { assert_no_text "Alice invited you" }
+    using_session("bob") { assert_no_text "Invited you" }
   end
 
   test "an invitation stays while the inviter is offline" do
     click_on "Invite Bob"
-    assert_invitation "You invited Bob"
+    assert_invitation "Bob", "You invited them"
     click_on "Log out"
 
     using_session "bob" do
       assert_selector "[aria-labelledby=invitations] li [aria-label=Offline]"
-      assert_invitation "Alice invited you"
+      assert_invitation "Alice", "Invited you"
     end
 
     log_in_as users(:alice)
-    assert_invitation "You invited Bob"
+    assert_invitation "Bob", "You invited them"
     using_session("bob") { assert_selector "[aria-labelledby=invitations] li [aria-label=Online]" }
   end
 
@@ -67,5 +67,7 @@ class InvitationsSystemTest < ApplicationSystemTestCase
   end
 
   private
-    def assert_invitation(text) = assert_selector("[aria-labelledby=invitations] li", text:)
+    def assert_invitation(username, text)
+      assert_selector "[aria-labelledby=invitations] li", text: /#{username}.*#{text}/m
+    end
 end

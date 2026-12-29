@@ -81,7 +81,7 @@ class LogOutSystemTest < ApplicationSystemTestCase
     match_tab = open_new_window
     within_window match_tab do
       visit match_path(Match.start(users(:alice), users(:bob)))
-      assert_selector "[aria-label=Offline]"
+      assert_selector "[aria-label=Opponent] [aria-label=Offline]"
     end
     wait_until { LiveConnection.count == 2 }
 

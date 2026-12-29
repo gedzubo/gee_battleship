@@ -28,10 +28,10 @@ function mountMatch(props = {}) {
 test('shows whether the opponent is online', async () => {
   const page = mountMatch()
   expect(page.get('h1').text()).toBe('Match against Bob')
-  expect(page.find('[aria-label="Online"]').exists()).toBe(true)
+  expect(page.find('[aria-label="Opponent"] [aria-label="Online"]').exists()).toBe(true)
 
   await page.setProps({ opponent: { username: 'Bob', online: false } })
-  expect(page.find('[aria-label="Offline"]').exists()).toBe(true)
+  expect(page.find('[aria-label="Opponent"] [aria-label="Offline"]').exists()).toBe(true)
 })
 
 test('asks before resigning', async () => {

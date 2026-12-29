@@ -24,10 +24,7 @@ function resign() {
   <Head :title="`Match against ${opponent.username}`" />
 
   <div class="flex items-center justify-between gap-4">
-    <div class="flex items-center gap-3">
-      <OnlineStatus :online="opponent.online" />
-      <h1 class="text-3xl font-bold">Match against {{ opponent.username }}</h1>
-    </div>
+    <h1 class="text-3xl font-bold">Match against {{ opponent.username }}</h1>
     <button
       v-if="!result"
       type="button"
@@ -38,6 +35,14 @@ function resign() {
       Resign
     </button>
   </div>
+
+  <section
+    class="mt-6 flex max-w-sm items-center gap-3 rounded-box border border-base-300 p-4"
+    aria-label="Opponent"
+  >
+    <OnlineStatus :online="opponent.online" />
+    <span class="font-bold">{{ opponent.username }}</span>
+  </section>
 
   <div role="status">
     <div v-if="result" class="mt-6 alert">

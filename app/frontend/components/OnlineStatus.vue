@@ -6,10 +6,9 @@ defineProps<{ online: boolean }>()
 <template>
   <span
     class="status status-lg"
-    :class="
-      online ? 'bg-green-600' : 'border-2 border-base-content/40 bg-transparent bg-none shadow-none'
-    "
+    :class="online ? 'bg-green-600' : 'bg-base-content/30'"
     role="img"
     :aria-label="online ? 'Online' : 'Offline'"
+    :title="online ? 'Online' : 'Offline'"
   ></span>
 </template>

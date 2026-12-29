@@ -16,20 +16,20 @@ class MatchSystemTest < ApplicationSystemTestCase
 
     # Alice's lobby takes her there by itself.
     assert_selector "h1", text: "Match against Bob"
-    assert_selector "[aria-label=Online]"
+    assert_selector "[aria-label=Opponent] [aria-label=Online]"
     assert_equal "undefined", evaluate_script("typeof window.Turbo")
 
     using_session("bob") { visit "about:blank" }
     # Lobbies and match pages both closed. The model tests cover how long this takes.
     LiveConnection.where(session: users(:bob).sessions).update_all(expires_at: Time.current)
-    assert_selector "[aria-label=Offline]", wait: 5
+    assert_selector "[aria-label=Opponent] [aria-label=Offline]", wait: 5
     using_session "bob" do
       visit root_path
       assert_selector "section", text: "Your match"
       click_on "Go to match"
       assert_selector "h1", text: "Match against Alice"
     end
-    assert_selector "[aria-label=Online]"
+    assert_selector "[aria-label=Opponent] [aria-label=Online]"
 
     click_on "Resign"
     within("dialog") { click_on "Keep playing" }
@@ -50,7 +50,7 @@ class MatchSystemTest < ApplicationSystemTestCase
 
   test "an inviter who was offline finds the match in the lobby" do
     click_on "Invite Bob"
-    assert_text "You invited Bob"
+    assert_text "You invited them"
     click_on "Log out"
 
     using_session "bob" do

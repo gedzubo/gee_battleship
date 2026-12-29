@@ -1,7 +1,7 @@
 <%# locals: (online:) -%>
-<%# A filled or hollow circle, so that it doesn't rely on colour alone. %>
+<%# Goes right before a username. The grey is much lighter than the green, so that they differ without colour too. %>
 <% if online %>
-  <span class="status status-lg bg-green-600" role="img" aria-label="Online"></span>
+  <span class="status status-lg bg-green-600" role="img" aria-label="Online" title="Online"></span>
 <% else %>
-  <span class="status status-lg border-2 border-base-content/40 bg-transparent bg-none shadow-none" role="img" aria-label="Offline"></span>
+  <span class="status status-lg bg-base-content/30" role="img" aria-label="Offline" title="Offline"></span>
 <% end %>
