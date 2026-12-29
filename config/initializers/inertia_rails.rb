@@ -1,6 +1,8 @@
 InertiaRails.configure do |config|
-  # When the built files change, open pages reload to pick them up.
-  config.version = -> { ViteRuby.digest }
+  # When a deploy changes the built files, open pages reload to pick them up.
+  # Worked out once, at boot: ViteRuby.digest changes the working directory, which
+  # raises an error when two requests do it at the same time.
+  config.version = ViteRuby.digest
 
   # Follow the current Inertia defaults.
   config.always_include_errors_hash = true

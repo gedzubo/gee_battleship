@@ -29,6 +29,22 @@ class MatchesControllerTest < ActionDispatch::IntegrationTest
     assert_select "script[src*='inertia-']", false
   end
 
+  # Accepting an invitation opens the match for both players at once. Ruby allows
+  # only one thread at a time to be inside a Dir.chdir block.
+  test "opens while another request has changed the working directory" do
+    headers = { "X-Inertia" => "true", "X-Inertia-Version" => InertiaRails.configuration.version }
+    changed, done = Queue.new, Queue.new
+    other = Thread.new { Dir.chdir(Rails.root) { changed << true; done.pop } }
+    changed.pop
+
+    travel 2.seconds # Vite Ruby remembers its digest for a second
+    get match_path(@match), headers: headers
+    assert_response :success
+  ensure
+    done << true
+    other.join
+  end
+
   test "resigns, and shows the result" do
     post match_resignation_path(@match)
     assert_redirected_to match_path(@match)
