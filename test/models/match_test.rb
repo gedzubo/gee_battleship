@@ -96,6 +96,15 @@ class MatchTest < ActiveSupport::TestCase
     end
   end
 
+  test "deleting a user deletes their matches, so that no match has only one player" do
+    match = Match.start(@alice, @bob)
+    player(match, @alice).resign
+    @bob.destroy!
+
+    assert_empty @alice.players
+    assert_equal 0, Match.count
+  end
+
   private
     def invite(inviter, invitee) = Invitation.create!(inviter:, invitee:)
     def player(match, user) = Player.find_by!(match:, user:)

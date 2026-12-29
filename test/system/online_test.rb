@@ -25,6 +25,15 @@ class OnlineSystemTest < ApplicationSystemTestCase
     end
   end
 
+  test "a page opens one WebSocket, even when loaded directly" do
+    log_in_as users(:alice)
+    earlier = connections
+    visit root_path
+    assert_selector "turbo-cable-stream-source[connected]", count: 2, visible: :all
+    sleep 0.5 # Time for a second one to open.
+    assert_equal 1, (connections - earlier).size
+  end
+
   test "logging out makes the user offline immediately" do
     log_in_as users(:alice)
     wait_until { users(:alice).online? }
@@ -33,4 +42,7 @@ class OnlineSystemTest < ApplicationSystemTestCase
     assert_text "You have logged out."
     assert_not users(:alice).online?
   end
+
+  private
+    def connections = ActionCable.server.connections.dup
 end

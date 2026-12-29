@@ -2,9 +2,9 @@
 import { actionCable } from '@inertiajs/core/actionCable'
 import { createInertiaApp } from '@inertiajs/vue3'
 import { consumer } from '~/lib/cable'
-import { updateHeartbeat } from '~/lib/heartbeat'
+import { startHeartbeat } from '~/lib/heartbeat'
 
-updateHeartbeat()
+startHeartbeat(consumer)
 
 createInertiaApp({
   pages: '../pages',

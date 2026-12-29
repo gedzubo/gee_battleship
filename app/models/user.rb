@@ -4,6 +4,8 @@ class User < ApplicationRecord
   has_many :live_connections, through: :sessions
   has_many :sent_invitations, class_name: "Invitation", foreign_key: :inviter_id, inverse_of: :inviter, dependent: :destroy
   has_many :received_invitations, class_name: "Invitation", foreign_key: :invitee_id, inverse_of: :invitee, dependent: :destroy
+  # A match needs both players, so it goes too. This has to come before the players are deleted.
+  before_destroy { Match.where(id: players.select(:match_id)).destroy_all }
   has_many :players, dependent: :destroy
 
   scope :online, -> { where(id: Session.where(id: LiveConnection.current.select(:session_id)).select(:user_id)) }

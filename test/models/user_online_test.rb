@@ -1,7 +1,9 @@
 require "test_helper"
+require_relative "../support/after_query"
 
 class UserOnlineTest < ActiveSupport::TestCase
   include ActionCable::TestHelper
+  include AfterQuery
 
   setup do
     freeze_time
@@ -111,6 +113,17 @@ class UserOnlineTest < ActiveSupport::TestCase
     assert_announced { LiveConnection.delete_expired }
     assert_equal 0, LiveConnection.count
     assert_not_announced { LiveConnection.delete_expired }
+  end
+
+  test "a connection that expires while others are being deleted is announced too" do
+    bob = users(:bob)
+    LiveConnection.open(@session)
+    travel 1.second
+    LiveConnection.open(bob.sessions.create!)
+
+    travel 24.seconds
+    after_query(/SELECT "users"/) { travel 1.second }
+    assert_broadcasts("inertia:#{bob.to_gid_param}:online", 1) { 2.times { LiveConnection.delete_expired } }
   end
 
   private

@@ -1,6 +1,9 @@
 require "test_helper"
+require_relative "../support/after_query"
 
 class InvitationsControllerTest < ActionDispatch::IntegrationTest
+  include AfterQuery
+
   setup do
     @alice, @bob = users(:alice), users(:bob)
     @carol = User.create!(username: "Carol", password: "foggy-lighthouse-58")
@@ -81,6 +84,15 @@ class InvitationsControllerTest < ActionDispatch::IntegrationTest
 
   test "says when an invitation is already gone" do
     delete invitation_path(0)
+
+    assert_response :unprocessable_content
+    assert_includes response.body, "That invitation is no longer there."
+  end
+
+  test "says when their invitation goes just as you invite them" do
+    invitation = Invitation.create!(inviter: @bob, invitee: @alice)
+    after_query(/SELECT "invitations"/) { Invitation.where(id: invitation.id).delete_all }
+    post invitations_path(user_id: @bob.id)
 
     assert_response :unprocessable_content
     assert_includes response.body, "That invitation is no longer there."

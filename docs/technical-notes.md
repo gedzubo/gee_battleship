@@ -48,7 +48,7 @@ The heartbeat goes both ways because Action Cable's own ping only tells the brow
 
 Nothing happens by itself when a row expires, so every open page's connection checks for expired rows every 2 seconds. Pages that show who is online are always connected, so no background job is needed. The cost is a small, regular load on the database for each open page.
 
-Browsers can keep a page for the Back button with its WebSocket still open. The heartbeat therefore stops when the user leaves a page, and starts again if they return to it.
+Browsers can keep a page for the Back button with its WebSocket still open. The heartbeat therefore stops when the user leaves a page, and starts again if they return to it. It names the session the page was made for, so a page from before someone else logged in shows "You have logged out" instead.
 
 ## Lobbies fetch themselves again
 

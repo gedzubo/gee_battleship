@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { consumer } from '~/lib/cable'
-import { updateHeartbeat } from '~/lib/heartbeat'
+import { startHeartbeat } from '~/lib/heartbeat'
 import { showLogoutNotice } from '~/lib/logout_notice'
 
 vi.mock('~/lib/logout_notice', () => ({ showLogoutNotice: vi.fn() }))
@@ -10,7 +10,7 @@ const create = vi.spyOn(consumer.subscriptions, 'create')
 
 function showPage(sessionId?: string) {
   document.head.innerHTML = sessionId ? `<meta name="session-id" content="${sessionId}">` : ''
-  updateHeartbeat()
+  startHeartbeat(consumer)
 }
 
 beforeEach(() => {
@@ -66,6 +66,15 @@ test('says so when the session has ended, but not when only the network has gone
   expect(showLogoutNotice).not.toHaveBeenCalled()
 
   callbacks!.disconnected!({ willAttemptReconnect: false })
+  expect(showLogoutNotice).toHaveBeenCalledOnce()
+})
+
+test('says so on a page from before someone else logged in', () => {
+  showPage('1')
+  const [channel, callbacks] = create.mock.calls[0]
+  expect(channel).toEqual({ channel: 'HeartbeatChannel', session_id: '1' })
+
+  callbacks!.rejected!()
   expect(showLogoutNotice).toHaveBeenCalledOnce()
 })
 

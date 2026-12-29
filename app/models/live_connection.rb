@@ -19,7 +19,9 @@ class LiveConnection < ApplicationRecord
 
       # Deleting inside the transaction means that only one caller announces each departure.
       users = transaction do
-        User.where(id: Session.where(id: expired.select(:session_id)).select(:user_id)).to_a.tap { expired.delete_all }
+        # Look once, because more can expire at any moment, and they have to be announced too.
+        connections = where(id: expired.pluck(:id))
+        User.where(id: Session.where(id: connections.select(:session_id)).select(:user_id)).to_a.tap { connections.delete_all }
       end
       users.each { |user| announce_change(user) unless user.online? }
     end
@@ -33,8 +35,10 @@ class LiveConnection < ApplicationRecord
 
   # Also brings back a connection that had expired, such as after a laptop wakes up.
   def keep_open
-    was_online = session.user.online?
-    self.class.upsert({ id:, session_id:, expires_at: TIME_TO_REPLY.from_now })
+    # In a transaction, so that delete_expired can't announce a departure in between.
+    was_online = transaction do
+      session.user.online?.tap { self.class.upsert({ id:, session_id:, expires_at: TIME_TO_REPLY.from_now }) }
+    end
     self.class.announce_change(session.user) unless was_online
   rescue ActiveRecord::InvalidForeignKey
     # The user has logged out, so there is nothing to keep open.

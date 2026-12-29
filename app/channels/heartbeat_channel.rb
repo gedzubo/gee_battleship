@@ -5,6 +5,9 @@ class HeartbeatChannel < ApplicationCable::Channel
   periodically :delete_expired, every: 2.seconds
 
   def subscribed
+    # The Back button can bring back a page from before someone else logged in.
+    return reject unless params[:session_id] == current_session.id.to_s
+
     @live_connection = LiveConnection.open(current_session)
   end
 

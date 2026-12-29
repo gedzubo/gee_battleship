@@ -45,15 +45,14 @@ class LogOutSystemTest < ApplicationSystemTestCase
     log_in_as users(:alice)
     wait_until { users(:alice).online? }
     sleep 0.5 # Let the refresh on connecting finish.
-    execute_script <<~JS
-      document.addEventListener('turbo:submit-start', () => {
-        Turbo.renderStreamMessage('<turbo-stream action="refresh"></turbo-stream>')
-      })
-    JS
-    # Slow enough for the refresh to arrive before the answer to logging out.
+    # Slow enough for the update to arrive before the answer to logging out.
     page.driver.browser.network_conditions = { offline: false, latency: 500, throughput: 10_000_000 }
 
-    click_on "Log out"
+    # Turbo waits 150 ms before it acts on an update, so this one is still waiting when the form is sent.
+    execute_script <<~JS
+      Turbo.renderStreamMessage('<turbo-stream action="refresh"></turbo-stream>')
+      setTimeout(() => document.querySelector('[data-log-out] button').click(), 50)
+    JS
     assert_selector "h1", text: "Log in", wait: 5
     assert_text "You have logged out."
   ensure
