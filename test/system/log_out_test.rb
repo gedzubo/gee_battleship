@@ -41,6 +41,25 @@ class LogOutSystemTest < ApplicationSystemTestCase
     end
   end
 
+  test "logging out isn't interrupted by an update that arrives at the same time" do
+    log_in_as users(:alice)
+    wait_until { users(:alice).online? }
+    sleep 0.5 # Let the refresh on connecting finish.
+    execute_script <<~JS
+      document.addEventListener('turbo:submit-start', () => {
+        Turbo.renderStreamMessage('<turbo-stream action="refresh"></turbo-stream>')
+      })
+    JS
+    # Slow enough for the refresh to arrive before the answer to logging out.
+    page.driver.browser.network_conditions = { offline: false, latency: 500, throughput: 10_000_000 }
+
+    click_on "Log out"
+    assert_selector "h1", text: "Log in", wait: 5
+    assert_text "You have logged out."
+  ensure
+    page.driver.browser.delete_network_conditions
+  end
+
   test "the message stays when logging out also makes the user go offline" do
     log_in_as users(:alice)
     wait_until { users(:alice).online? }
