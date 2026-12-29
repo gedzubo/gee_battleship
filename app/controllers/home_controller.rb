@@ -6,6 +6,8 @@ class HomeController < ApplicationController
     return unless authenticated?
 
     @online_users = User.online.where.not(id: Current.user.id).order(:username)
+    @received_invitations = Current.user.received_invitations.includes(:inviter).order(:created_at)
+    @sent_invitations = Current.user.sent_invitations.includes(:invitee).order(:created_at)
     render :lobby
   end
 end

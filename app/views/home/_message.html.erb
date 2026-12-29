@@ -1,0 +1,7 @@
+<%# locals: (id:, text:) -%>
+<div id="<%= id %>" class="alert" data-controller="message">
+  <span><%= text %></span>
+  <button type="button" class="btn btn-ghost btn-sm btn-square ml-auto" aria-label="Close message" data-action="message#close">
+    <span class="icon-[lucide--x] size-5" aria-hidden="true"></span>
+  </button>
+</div>

@@ -13,6 +13,7 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[ new create destroy ]
   resources :users, only: %i[ new create ]
+  resources :invitations, only: %i[ create destroy ]
 
   # Temporary: shows a Vue page rendered by Rails. Replaced by the match page.
   resource :vue_example, only: :show, path: "vue-example"

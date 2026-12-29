@@ -1,0 +1,21 @@
+<%# locals: (received:, sent:, online_users:) -%>
+<section class="mt-8" aria-labelledby="invitations">
+  <h2 id="invitations" class="text-xl font-bold">Invitations</h2>
+
+  <ul class="mt-4 divide-y divide-base-300 border-y border-base-300">
+    <% received.each do |invitation| %>
+      <li id="<%= dom_id(invitation) %>" class="flex items-center gap-3 py-3">
+        <%= render "users/online_status", online: online_users.include?(invitation.inviter) %>
+        <%= invitation.inviter.username %> invited you
+        <%= button_to "Decline", invitation, method: :delete, class: "btn btn-outline btn-sm", form_class: "ml-auto", aria: { label: "Decline #{invitation.inviter.username}'s invitation" } %>
+      </li>
+    <% end %>
+    <% sent.each do |invitation| %>
+      <li id="<%= dom_id(invitation) %>" class="flex items-center gap-3 py-3">
+        <%= render "users/online_status", online: online_users.include?(invitation.invitee) %>
+        You invited <%= invitation.invitee.username %>
+        <%= button_to "Cancel", invitation, method: :delete, class: "btn btn-outline btn-sm", form_class: "ml-auto", aria: { label: "Cancel your invitation to #{invitation.invitee.username}" } %>
+      </li>
+    <% end %>
+  </ul>
+</section>

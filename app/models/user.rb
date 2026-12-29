@@ -2,6 +2,8 @@ class User < ApplicationRecord
   has_secure_password
   has_many :sessions, dependent: :destroy
   has_many :live_connections, through: :sessions
+  has_many :sent_invitations, class_name: "Invitation", foreign_key: :inviter_id, inverse_of: :inviter, dependent: :destroy
+  has_many :received_invitations, class_name: "Invitation", foreign_key: :invitee_id, inverse_of: :invitee, dependent: :destroy
 
   scope :online, -> { where(id: Session.where(id: LiveConnection.current.select(:session_id)).select(:user_id)) }
 
