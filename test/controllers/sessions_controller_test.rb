@@ -77,7 +77,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "sends visitors to login and then back to the page they wanted" do
-    [ vue_example_path, real_time_example_path ].each do |path|
+    [ match_path(Match.start(users(:alice), users(:bob))), real_time_example_path ].each do |path|
       get path
       assert_redirected_to new_session_path
 
@@ -99,7 +99,7 @@ class SessionsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "an open Vue page loads the login page from scratch" do
-    get vue_example_path, headers: { "X-Inertia" => "true", "X-Inertia-Version" => ViteRuby.digest }
+    get real_time_example_path, headers: { "X-Inertia" => "true", "X-Inertia-Version" => ViteRuby.digest }
 
     assert_response :conflict
     assert_equal new_session_path, response.headers["X-Inertia-Location"]

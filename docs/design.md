@@ -24,13 +24,14 @@ If the choice isn't obvious, record it in the feature's spec, with the reason.
 
 ## Rules
 
-- **Colour:** black, white and greys. Keep other colours for errors and warnings.
+- **Colour:** black, white and greys. Keep other colours for errors and warnings, and green for users who are online.
 - **Components:** look in daisyUI first, and write your own only if nothing fits.
 - **Theme colours:** use names such as `bg-base-100` and `border-base-content`, not `bg-white` or `border-black`, so the theme can change in one place.
-- **Buttons:** one `btn-primary` per page or dialog. The others use `btn-outline`.
+- **Buttons:** one `btn-primary` per page or dialog, or one per row in a list, such as "Accept" on each invitation. The others use `btn-outline`.
 - **Header:** a light grey bar (`bg-base-200`), without a line under it. The top right is for the user: their name and "Log out", or "Sign up" and "Log in" for visitors. The button in the corner is the one people use most.
 - **Pop-ups:** a `<dialog>` with daisyUI's `modal` class, opened by the `dialog` Stimulus controller.
 - **Layout:** one centred column. The match page may be wider.
+- **Online status:** a green circle for online and a light grey one for offline. The grey is much lighter than the green, and the circle has a label, so it doesn't rely on colour alone. Put it right before a username, never before a title or a sentence. Use the `users/online_status` partial, or `OnlineStatus.vue` on Vue pages.
 - **Text:** the system font. `text-3xl` for the page title, `text-xl` for section titles, normal size for the rest.
 - **Icons:** always next to text, or with an `aria-label` when an icon stands alone.
 

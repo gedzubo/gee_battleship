@@ -7,7 +7,7 @@ class LogInSystemTest < ApplicationSystemTestCase
     assert_selector "h1", text: "Log in"
 
     visit root_path
-    click_on "Try the grid"
+    click_on "Try real time"
     assert_selector "h1", text: "Log in"
 
     fill_in "Username", with: "alice"
@@ -18,7 +18,7 @@ class LogInSystemTest < ApplicationSystemTestCase
 
     fill_in "Password", with: "foggy-lighthouse-58"
     click_on "Log in"
-    assert_selector "h1", text: "The grid"
+    assert_selector "h1", text: "Real time"
     assert_selector "header", text: "Alice"
     assert_equal "undefined", evaluate_script("typeof window.Turbo")
 

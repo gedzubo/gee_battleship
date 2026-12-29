@@ -16,5 +16,7 @@
       <%= render "layouts/flash" %>
       <%= yield %>
     </main>
+
+    <%= render "layouts/logout_notice" if authenticated? %>
   </body>
 </html>

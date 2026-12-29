@@ -10,7 +10,40 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_27_162602) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
+  create_table "invitations", force: :cascade do |t|
+    t.integer "inviter_id", null: false
+    t.integer "invitee_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["invitee_id"], name: "index_invitations_on_invitee_id"
+    t.index ["inviter_id", "invitee_id"], name: "index_invitations_on_inviter_id_and_invitee_id", unique: true
+  end
+
+  create_table "live_connections", id: :string, force: :cascade do |t|
+    t.integer "session_id", null: false
+    t.datetime "expires_at", null: false
+    t.index ["expires_at"], name: "index_live_connections_on_expires_at"
+    t.index ["session_id"], name: "index_live_connections_on_session_id"
+  end
+
+  create_table "matches", force: :cascade do |t|
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
+  create_table "players", force: :cascade do |t|
+    t.integer "match_id", null: false
+    t.integer "user_id", null: false
+    t.string "result"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["match_id", "user_id"], name: "index_players_on_match_id_and_user_id", unique: true
+    t.index ["user_id"], name: "index_players_on_one_open_match_per_user", unique: true, where: "result IS NULL"
+    t.index ["user_id"], name: "index_players_on_user_id"
+  end
+
   create_table "sessions", force: :cascade do |t|
     t.integer "user_id", null: false
     t.string "ip_address"
@@ -28,5 +61,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_27_162602) do
     t.index ["username"], name: "index_users_on_username", unique: true
   end
 
+  add_foreign_key "invitations", "users", column: "invitee_id"
+  add_foreign_key "invitations", "users", column: "inviter_id"
+  add_foreign_key "live_connections", "sessions"
+  add_foreign_key "players", "matches"
+  add_foreign_key "players", "users"
   add_foreign_key "sessions", "users"
 end

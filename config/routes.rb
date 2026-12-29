@@ -13,9 +13,10 @@ Rails.application.routes.draw do
 
   resource :session, only: %i[ new create destroy ]
   resources :users, only: %i[ new create ]
-
-  # Temporary: shows a Vue page rendered by Rails. Replaced by the match page.
-  resource :vue_example, only: :show, path: "vue-example"
+  resources :invitations, only: %i[ create update destroy ]
+  resources :matches, only: :show do
+    resource :resignation, only: :create
+  end
 
   # Temporary: compares live props with a handwritten channel.
   resource :real_time_example, only: %i[ show create ], path: "real-time-example"

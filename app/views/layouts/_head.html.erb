@@ -3,6 +3,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="application-name" content="Gee Battleship">
 <meta name="mobile-web-app-capable" content="yes">
+<%# The browser keeps a heartbeat going while this is present. %>
+<%= tag.meta name: "session-id", content: Current.session.id if authenticated? %>
 <%= csrf_meta_tags %>
 <%= csp_meta_tag %>
 

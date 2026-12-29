@@ -1,0 +1,7 @@
+<%# locals: (online:) -%>
+<%# Goes right before a username. The grey is much lighter than the green, so that they differ without colour too. %>
+<% if online %>
+  <span class="status status-lg bg-green-600" role="img" aria-label="Online" title="Online"></span>
+<% else %>
+  <span class="status status-lg bg-base-content/30" role="img" aria-label="Offline" title="Offline"></span>
+<% end %>

@@ -1,7 +1,7 @@
 # Run using bin/ci
 
 CI.run do
-  step "Setup", "bin/setup --skip-server"
+  step "Setup", "bin/setup --skip-server --keep-logs"
 
   step "Style: Ruby", "bin/rubocop"
   step "Style: Frontend", "npm run lint"

@@ -1,0 +1,55 @@
+<% content_for :title, "Lobby - Gee Battleship" %>
+<% turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from "lobbies", channel: LobbyChannel %>
+<%= turbo_stream_from Current.user, channel: LobbyChannel %>
+
+<%# Permanent, so that messages stay when the lobby updates by itself. %>
+<div id="<%= Lobby::MESSAGES %>" class="grid gap-2 has-[.alert]:mb-6" role="status" data-turbo-permanent></div>
+
+<div class="flex items-center justify-between gap-4">
+  <h1 class="text-3xl font-bold">Lobby</h1>
+  <%= render "how_to_play" %>
+</div>
+
+<% online_users = @available_users + @users_in_match %>
+
+<% if @open_player %>
+  <% opponent = @open_player.opponent.user %>
+  <section class="mt-8" aria-labelledby="your-match">
+    <h2 id="your-match" class="text-xl font-bold">Your match</h2>
+    <div class="mt-4 flex items-center gap-3 border-y border-base-300 py-3">
+      <%= render "users/online_status", online: online_users.include?(opponent) %>
+      <%= opponent.username %>
+      <%= link_to "Go to match", match_path(@open_player.match), class: "btn btn-primary btn-sm ml-auto" %>
+    </div>
+  </section>
+<% end %>
+
+<% if @received_invitations.any? || @sent_invitations.any? %>
+  <%= render "invitations", received: @received_invitations, sent: @sent_invitations, online_users: %>
+<% end %>
+
+<section class="mt-8" aria-labelledby="online-users">
+  <h2 id="online-users" class="text-xl font-bold">Online</h2>
+
+  <% if online_users.any? %>
+    <% invited_with = @received_invitations.map(&:inviter_id) + @sent_invitations.map(&:invitee_id) %>
+    <ul class="mt-4 divide-y divide-base-300 border-y border-base-300">
+      <% online_users.each do |user| %>
+        <li id="<%= dom_id(user) %>" class="flex items-center gap-3 py-3">
+          <%= render "users/online_status", online: true %>
+          <%= user.username %>
+          <% if @users_in_match.include?(user) %>
+            <span class="ml-auto text-sm">In a match</span>
+          <% elsif !@open_player && invited_with.exclude?(user.id) %>
+            <%= button_to "Invite", invitations_path(user_id: user.id), class: "btn btn-outline btn-sm", form_class: "ml-auto", aria: { label: "Invite #{user.username}" } %>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="mt-4">Nobody else is online. This list updates by itself.</p>
+  <% end %>
+</section>
+
+<%= render "finished_matches", players: @finished_players if @finished_players.any? %>

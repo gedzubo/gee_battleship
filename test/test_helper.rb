@@ -8,6 +8,9 @@ module ActiveSupport
     # Run tests in parallel with specified workers
     parallelize(workers: :number_of_processors)
 
+    # Build the frontend once, before the workers would all try to at the same time and block each other.
+    parallelize_before_fork { ViteRuby.commands.build }
+
     # Setup all fixtures in test/fixtures/*.yml for all tests in alphabetical order.
     fixtures :all
 
