@@ -54,7 +54,10 @@ Browsers can keep a page for the Back button with its WebSocket still open. The 
 
 Every user's lobby is different, so Rails only signals that something changed. Each browser then fetches its own copy, and Turbo changes just the parts that differ. Live props work in the same way on the match page.
 
-A signal can get lost in two ways, and both are covered:
+A signal can arrive at a bad moment in three ways, and all are covered:
 
 - **While a page is loading or disconnected**, it hears nothing. Each new subscription therefore gets one extra signal.
-- **While a page is already refreshing**, Turbo ignores further signals. `app/frontend/lib/refresh.js` makes them wait instead.
+- **While a page is already refreshing**, Turbo ignores further signals.
+- **While a form is being sent**, refreshing would cancel the form, and the user would never see its answer. Logging out could then end on the welcome page, without a message.
+
+In the last two cases, `app/frontend/lib/refresh.js` makes the signal wait until the page or form has finished.
