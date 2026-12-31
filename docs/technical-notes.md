@@ -66,11 +66,13 @@ In the last two cases, `app/frontend/lib/refresh.js` makes the signal wait until
 
 Vue stores only a few facts: where the placed ships are, which ship is held, and which cell the user points at. The covered cells, whether a position fits and whether the fleet is complete are all computed from those, so they can't disagree. This lives in `usePlacement`, and `useDrag` follows the pointer without knowing about ships. Clicking and dragging therefore share one set of rules.
 
-Dragging uses pointer events. Three details matter:
+Dragging uses pointer events. A few details matter:
 
 - **The listeners are on the window**, because the pointer soon leaves the ship it pressed.
 - **An invisible layer covers the page during a drag.** Without it, letting go could also click whatever is under the pointer.
 - **The contents of a cell ignore the pointer.** If the element that was pressed is replaced before the release, the browser drops the click.
+- **Ships turn off `touch-action`.** Otherwise the browser takes over a finger's movement to scroll the page.
+- **The target is worked out again when the page scrolls**, because the grid moves under a pointer that stays still.
 
 ## The placement rules exist twice
 

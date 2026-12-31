@@ -51,7 +51,7 @@ defineExpose({ contains })
       <li v-for="ship in fleet" :key="ship.type">
         <button
           type="button"
-          class="w-full cursor-pointer rounded-field border px-2 py-1 text-left outline-base-content focus-visible:outline-2"
+          class="w-full cursor-pointer touch-none rounded-field border px-2 py-1 text-left outline-base-content focus-visible:outline-2"
           :class="
             held === ship.type ? 'border-base-content' : 'border-transparent hover:bg-base-200'
           "

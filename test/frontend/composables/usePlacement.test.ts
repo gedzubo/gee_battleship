@@ -94,11 +94,21 @@ test('is complete once every ship is placed', () => {
 
 test('returns a dropped ship that does not fit, even after turning it', () => {
   const placement = placeCruiser(2, 3)
-  placement.pickUpAt(at(2, 3))
-  placement.rotate({ dragging: true })
+  placement.pickUpAt(at(2, 3), { dragging: true })
+  placement.rotate()
   placement.pointAt(at(10, 10))
   placement.drop()
 
   expect(placement.ships.value).toMatchObject([{ direction: 'horizontal', row: 2, column: 3 }])
   expect(placement.held.value).toBeNull()
+})
+
+test('forgets a turn that was not put down when the pointer leaves the grid', () => {
+  const placement = placeCruiser(2, 3)
+  placement.choose(at(2, 3))
+  placement.pointAt(at(7, 7))
+  placement.rotate()
+  placement.pointAt(null)
+
+  expect(placement.preview.value?.cells).toEqual([at(2, 3), at(2, 4), at(2, 5)])
 })

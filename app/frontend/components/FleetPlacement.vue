@@ -28,26 +28,39 @@ const { ships, held, heldType, preview, isComplete } = placement
 const grid = useTemplateRef('grid')
 const tray = useTemplateRef('tray')
 const overTray = ref(false)
+// Whether the drag has been anywhere but the tray.
+const leftTray = ref(false)
 
 const { pointer, start } = useDrag({
   move(point) {
     placement.pointAt(grid.value!.cellAt(point))
     overTray.value = tray.value!.contains(point)
+    if (!overTray.value) leftTray.value = true
   },
-  drop(point) {
-    if (tray.value!.contains(point)) placement.remove()
-    else placement.drop()
+  drop() {
+    if (!overTray.value) placement.drop()
+    else if (leftTray.value) placement.remove()
+    // An unsteady click on a ship in the tray.
+    else if (held.value) placement.pickUp(held.value.type)
   },
   cancel: placement.release,
 })
 
 function pressTray(type: string, grabbed: number, event: PointerEvent) {
   // The tray draws ships horizontally, so that is how they are dragged out of it.
-  start(event, () => placement.pickUp(type, grabbed, 'horizontal'))
+  start(event, () => {
+    leftTray.value = false
+    placement.pickUp(type, { grabbed, direction: 'horizontal', dragging: true })
+  })
 }
 
 function pressGrid(cell: Cell, event: PointerEvent) {
-  if (shipAt(cell, ships.value, props.fleet)) start(event, () => placement.pickUpAt(cell))
+  if (!shipAt(cell, ships.value, props.fleet)) return
+
+  start(event, () => {
+    leftTray.value = true
+    placement.pickUpAt(cell, { dragging: true })
+  })
 }
 
 // A drag follows the pointer by itself, and covers the grid.
@@ -69,7 +82,7 @@ const hint = computed(() => {
 
   const { name } = heldType.value
   if (pointer.value && overTray.value) {
-    return placement.placed(held.value.type)
+    return placement.placed(held.value.type) && leftTray.value
       ? `Drop the ${name} here to take it off the grid.`
       : `Drag the ${name} onto the grid.`
   }
@@ -106,7 +119,7 @@ function onKeydown(event: KeyboardEvent) {
   if (event.repeat || event.ctrlKey || event.metaKey || event.altKey) return
   if (document.querySelector('dialog[open]')) return
 
-  if (event.key.toLowerCase() === 'r') placement.rotate({ dragging: pointer.value !== null })
+  if (event.key.toLowerCase() === 'r') placement.rotate()
   if (event.key === 'Escape') placement.release()
 }
 

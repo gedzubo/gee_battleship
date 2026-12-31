@@ -110,7 +110,11 @@ function position(ship: PlacedShip) {
           :key="`${cell.row}-${cell.column}`"
           type="button"
           class="-mt-px -ml-px size-[calc(2.5rem+1px)] *:pointer-events-none border border-base-content/30 outline-base-content focus-visible:z-10 focus-visible:outline-2"
-          :class="readonly ? 'cursor-default' : 'cursor-pointer hover:bg-base-200'"
+          :class="[
+            readonly ? 'cursor-default' : 'cursor-pointer hover:bg-base-200',
+            // Otherwise, a finger on a ship would scroll the page instead of dragging.
+            !readonly && shipAt(cell, ships, fleet) && 'touch-none',
+          ]"
           :aria-label="label(cell)"
           :data-cell="`${cell.row}-${cell.column}`"
           :tabindex="sameCell(cell, current) ? 0 : -1"

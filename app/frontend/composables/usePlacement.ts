@@ -16,7 +16,7 @@ import {
 
 // The ship being placed or moved. `grabbed` counts the cells from the ship's first
 // cell to the one under the pointer, which stays there while the ship turns.
-type HeldShip = { type: string; direction: Direction; grabbed: number }
+type HeldShip = { type: string; direction: Direction; grabbed: number; dragging: boolean }
 
 // The state of a fleet while its player arranges it. Only the refs are stored.
 // Vue works out the rest from them, so the two can't disagree.
@@ -61,14 +61,25 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     return ships.value.find((ship) => ship.type === type)
   }
 
-  function pickUp(type: string, grabbed = 0, direction = lastDirection.value) {
-    held.value = { type, direction: placed(type)?.direction ?? direction, grabbed }
+  function pickUp(
+    type: string,
+    { grabbed = 0, direction = lastDirection.value, dragging = false } = {},
+  ) {
+    held.value = { type, direction: placed(type)?.direction ?? direction, grabbed, dragging }
     pointedAt.value = home.value
   }
 
-  // Leaving the grid shows a placed ship back where it was.
+  // When the pointer leaves the grid, a ship being dragged is nowhere, and drops nowhere.
+  // Otherwise, a placed ship is shown back where it was, without any turn made on the way.
   function pointAt(cell: Cell | null) {
-    if (held.value) pointedAt.value = cell ?? home.value
+    if (!held.value) return
+
+    if (cell || held.value.dragging) {
+      pointedAt.value = cell
+    } else {
+      held.value.direction = placed(held.value.type)?.direction ?? held.value.direction
+      pointedAt.value = home.value
+    }
   }
 
   function putDown() {
@@ -79,12 +90,12 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     return true
   }
 
-  function pickUpAt(cell: Cell) {
+  function pickUpAt(cell: Cell, { dragging = false } = {}) {
     const ship = shipAt(cell, ships.value, fleet)
     if (!ship) return
 
     const grabbed = cellsOf(ship, fleet).findIndex((other) => sameCell(cell, other))
-    pickUp(ship.type, grabbed)
+    pickUp(ship.type, { grabbed, dragging })
   }
 
   // Puts down the held ship, or picks up the one in this cell.
@@ -102,13 +113,13 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
   }
 
   // A ship that is being dragged only turns for good once it is dropped.
-  function rotate({ dragging = false } = {}) {
+  function rotate() {
     if (!held.value) return
 
     held.value.direction = held.value.direction === 'horizontal' ? 'vertical' : 'horizontal'
     lastDirection.value = held.value.direction
     // Otherwise, a placed ship that hasn't been moved turns on the spot, if there is room.
-    if (dragging) return
+    if (held.value.dragging) return
     if (home.value && pointedAt.value && sameCell(home.value, pointedAt.value)) putDown()
   }
 

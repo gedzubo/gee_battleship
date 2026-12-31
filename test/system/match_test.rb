@@ -109,6 +109,45 @@ class MatchSystemTest < ApplicationSystemTestCase
     assert_ship "Carrier", []
   end
 
+  test "turning a ship and dropping it off the grid changes nothing" do
+    place_carrier_at_b2
+    drag(cell("B2"), find("h1")) { |mouse| mouse.send_keys("r") }
+
+    assert_ship "Carrier", %w[B2 B3 B4 B5 B6]
+  end
+
+  test "an unsteady click in the tray selects the ship" do
+    place_carrier_at_b2
+    drawing = find("[data-test=pick-carrier] svg")
+    drag(drawing, drawing)
+
+    assert_selector "[data-test=pick-carrier][aria-pressed=true]"
+    assert_ship "Carrier", %w[B2 B3 B4 B5 B6]
+  end
+
+  test "a ship lands under the pointer, even if the page scrolls during the drag" do
+    place_carrier_at_b2
+    execute_script("document.body.style.height = '4000px'")
+    page.driver.browser.action.move_to(cell("B2").native).pointer_down(:left).move_to(cell("D3").native).perform
+    execute_script("window.scrollBy(0, 80)")
+    assert_selector "[data-cell='6-3'] [data-test=fits]"
+    page.driver.browser.action.pointer_up(:left).perform
+
+    assert_ship "Carrier", %w[F3 F4 F5 F6 F7]
+  end
+
+  test "dragging a ship with a finger on a page that can scroll" do
+    place_carrier_at_b2
+    execute_script("document.body.style.height = '4000px'")
+    finger = Selenium::WebDriver::Interactions.pointer(:touch, name: "finger")
+    touch = page.driver.browser.action(devices: [ finger ])
+    touch.move_to(cell("B2").native).pointer_down(:left)
+    %w[C2 D2 E2 F3].each { |name| touch.move_to(cell(name).native) }
+    touch.pointer_up(:left).perform
+
+    assert_ship "Carrier", %w[F3 F4 F5 F6 F7]
+  end
+
   test "getting ready, one player at random and the other by dragging and clicking" do
     match = Match.start(users(:alice), users(:bob))
     visit match_path(match)
@@ -151,6 +190,13 @@ class MatchSystemTest < ApplicationSystemTestCase
   end
 
   private
+    def place_carrier_at_b2
+      visit match_path(Match.start(users(:alice), users(:bob)))
+      click_on "Carrier"
+      cell("B2").click
+      assert_ship "Carrier", %w[B2 B3 B4 B5 B6]
+    end
+
     def ship_cells = all("[data-cell][aria-label*=',']", wait: 0).map { |cell| cell["aria-label"] }
 
     def cell(name) = find("[aria-label='#{name}'], [aria-label^='#{name},']")

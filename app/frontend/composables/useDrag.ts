@@ -7,7 +7,8 @@ const THRESHOLD = 5
 
 type Handlers = {
   move: (point: Point) => void
-  drop: (point: Point) => void
+  // Always comes right after a move to the same place.
+  drop: () => void
   // The drag was interrupted, for example by the system or by a release that the page never saw.
   cancel: () => void
 }
@@ -28,6 +29,7 @@ export function useDrag({ move, drop, cancel }: Handlers) {
     window.addEventListener('pointermove', onMove)
     window.addEventListener('pointerup', onUp)
     window.addEventListener('pointercancel', onCancel)
+    window.addEventListener('scroll', onScroll)
   }
 
   function onMove(event: PointerEvent) {
@@ -48,8 +50,14 @@ export function useDrag({ move, drop, cancel }: Handlers) {
     if (event.pointerId !== press?.id) return
 
     const dragged = pointer.value
+    if (dragged) move(pointOf(event))
     stop()
-    if (dragged) drop(pointOf(event))
+    if (dragged) drop()
+  }
+
+  // The page moves under a pointer that stays still.
+  function onScroll() {
+    if (pointer.value) move(pointer.value)
   }
 
   function onCancel(event: PointerEvent) {
@@ -66,6 +74,7 @@ export function useDrag({ move, drop, cancel }: Handlers) {
     window.removeEventListener('pointermove', onMove)
     window.removeEventListener('pointerup', onUp)
     window.removeEventListener('pointercancel', onCancel)
+    window.removeEventListener('scroll', onScroll)
   }
 
   onUnmounted(stop)

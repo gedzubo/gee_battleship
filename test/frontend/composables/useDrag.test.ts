@@ -34,8 +34,9 @@ test('follows the pointer until it is released', () => {
   send('pointermove', 50)
 
   expect(start).toHaveBeenCalledOnce()
-  expect(move).toHaveBeenCalledTimes(2)
-  expect(drop).toHaveBeenCalledExactlyOnceWith({ x: 40, y: 0 })
+  expect(move).toHaveBeenCalledTimes(3)
+  expect(move).toHaveBeenLastCalledWith({ x: 40, y: 0 })
+  expect(drop).toHaveBeenCalledOnce()
   expect(pointer.value).toBeNull()
 })
 
