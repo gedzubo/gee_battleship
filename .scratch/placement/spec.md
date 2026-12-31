@@ -23,10 +23,10 @@ Match against Bob                     [Resign]
 - **The grid starts empty**, with the five ships in a tray beside it.
 - **To place a ship**, drag it onto the grid, or click it and then click a cell. A placed ship can be moved in the same ways.
 - **To rotate a ship**, press R, even while dragging, or use the "Rotate" button.
-- **While a ship is over the grid**, the cells under it show whether it fits: solid grey if it does, a dashed outline and a cross if it doesn't. A ship dropped where it doesn't fit returns to where it came from.
+- **While a ship is over the grid**, the cells under it show whether it fits: solid grey if it does, light red with a dashed outline and a cross if it doesn't. A ship dropped where it doesn't fit returns to where it came from.
 - **"Place at random"** rearranges all five ships without asking.
 - **"Ready"** is available once all five ships are placed. It locks the fleet for good, and the tray disappears.
-- **A ready player** sees "Waiting for Bob to get ready". The opponent sees "Alice is ready", but nothing about her progress before that.
+- **A ready player** sees "Waiting for Bob to get ready". The opponent sees "Alice is ready and waiting for you", but nothing about Alice's progress before that.
 - **When both are ready**, the page says "Both fleets are ready. Shooting isn't possible yet." until step 5.
 - **Resigning** works throughout.
 
@@ -45,14 +45,18 @@ Match against Bob                     [Resign]
 | Save each fact as its own record and never change it | Ships, ready times and later shots are enough to replay a match. An event log would mean rebuilding the state for every page. |
 | Run one file of example fleets against both the Ruby and TypeScript rules | The rules exist twice, and a test should fail if they ever disagree. |
 
-## Defaults to try out
+## Defaults
 
-Easy to change once they can be tried in the browser:
+Tried in the browser and kept:
 
 - "Ready" in one tab locks the player's other tabs too, and drops any ships placed there.
 - Escape cancels a move.
 - To take a ship off the grid, drop it back on the tray, or select it and press "Remove".
 - If the server refuses a fleet, the ships stay where they are and an error message appears.
+
+Changed after trying them:
+
+- "Placed" and "Ready" are green, and positions that don't fit are red. In black and white, good and bad positions looked too alike, because the dragged ship covers most of the crosses.
 
 ## Later plans this affects
 

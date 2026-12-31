@@ -109,7 +109,7 @@ class MatchSystemTest < ApplicationSystemTestCase
     assert_ship "Carrier", []
   end
 
-  test "getting ready" do
+  test "getting ready, one player at random and the other by dragging and clicking" do
     match = Match.start(users(:alice), users(:bob))
     visit match_path(match)
     second_tab = open_new_window
@@ -136,11 +136,18 @@ class MatchSystemTest < ApplicationSystemTestCase
     using_session "bob" do
       assert_text "Alice is ready and waiting for you."
       assert_empty ship_cells
-      click_on "Place at random"
+      drag(find("[data-test=pick-carrier] svg"), cell("A3"))
+      { "Battleship" => "B1", "Cruiser" => "C1", "Submarine" => "D1", "Destroyer" => "E1" }.each do |ship, first_cell|
+        click_on ship
+        cell(first_cell).click
+      end
       click_on "Ready"
       assert_text "Both fleets are ready."
+      assert_ship "Carrier", %w[A1 A2 A3 A4 A5]
+      assert_ship "Destroyer", %w[E1 E2]
     end
     assert_text "Both fleets are ready."
+    assert_equal fleet, ship_cells
   end
 
   private

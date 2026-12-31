@@ -6,9 +6,9 @@ A two-player game of Battleship for the browser, built with Rails and Vue.
 
 Two people on separate devices place their ships and take turns shooting until one fleet is sunk. They can chat while they play.
 
-**Status:** early development. You can see who is online, invite someone and start a match, but you can't place ships or shoot yet. Placing ships comes next.
+**Status:** early development. You can invite someone, start a match and place your ships, but you can't shoot yet. Shooting comes next.
 
-![The 10×10 grid with cell B7 selected](docs/images/grid.png)
+![A player's grid with ships on it, beside the list of ships](docs/images/placement.png)
 
 ## Features
 
@@ -17,12 +17,12 @@ Two people on separate devices place their ships and take turns shooting until o
 - Accounts with a username and password
 - A lobby that shows who is online, updating live
 - Invitations that you can accept, decline or cancel
-- Matches between two players, with an empty 10×10 grid for now. You can resign, and see your finished matches.
+- Matches between two players. You can resign, and see your finished matches.
+- Placing ships by dragging, by clicking, with the keyboard or at random, then locking them when you're ready
 - A demo of messages appearing live in another browser window
 
 **Planned for version 1**
 
-- Placing ships by dragging them, or at random
 - Taking turns to shoot, with hits, misses and sunk ships shown live
 - Chat during the match
 
@@ -87,6 +87,7 @@ Rails handles the pages, data and game rules. Most pages use Hotwire. The match 
 | `app/frontend/entrypoints/` | One JavaScript entry file for Hotwire pages and one for Vue pages |
 | `app/frontend/controllers/` | Stimulus controllers |
 | `app/frontend/pages/`, `components/` | Vue pages and components |
+| `app/frontend/composables/` | Vue state and logic that components share |
 | `app/channels/` | Action Cable channels |
 | [GLOSSARY.md](GLOSSARY.md) | The terms used in the game and the code |
 | [docs/design.md](docs/design.md) | How pages should look |
