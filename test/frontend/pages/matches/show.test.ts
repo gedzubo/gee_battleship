@@ -20,6 +20,7 @@ function mountMatch(props = {}) {
       result: null,
       rows: ['A', 'B'],
       columns: [1, 2],
+      fleet: [{ type: 'destroyer', name: 'Destroyer', size: 2 }],
       ...props,
     },
   })
@@ -54,4 +55,12 @@ test.each([
   expect(page.get('[role="status"]').text()).toContain(text)
   expect(page.find('[data-test="resign"]').exists()).toBe(false)
   expect(page.get('a').attributes('href')).toBe('/')
+})
+
+test('has ships to place only while the match is open', async () => {
+  const page = mountMatch()
+  expect(page.text()).toContain('Your ships')
+
+  await page.setProps({ result: 'won' })
+  expect(page.text()).not.toContain('Your ships')
 })

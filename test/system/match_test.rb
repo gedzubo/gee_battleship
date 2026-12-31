@@ -62,4 +62,21 @@ class MatchSystemTest < ApplicationSystemTestCase
     click_on "Go to match"
     assert_selector "h1", text: "Match against Bob"
   end
+
+  test "placing ships with the mouse and with the keyboard" do
+    match = Match.start(users(:alice), users(:bob))
+    visit match_path(match)
+
+    click_on "Carrier"
+    find("[aria-label=J7]").click
+    assert_text "The Carrier doesn't fit there."
+    find("[aria-label=J6]").click
+    assert_selector "[aria-label='J10, Carrier']"
+
+    find_button("Destroyer").send_keys(:enter)
+    find("[aria-label=A1]").send_keys("r", :down, :right, :enter)
+    assert_selector "[aria-label='B2, Destroyer']"
+    assert_selector "[aria-label='C2, Destroyer']"
+    assert_text "Placed", count: 2
+  end
 end

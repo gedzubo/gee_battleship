@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3'
 import { useTemplateRef } from 'vue'
+import FleetPlacement from '~/components/FleetPlacement.vue'
 import GameGrid from '~/components/GameGrid.vue'
 import OnlineStatus from '~/components/OnlineStatus.vue'
+import type { ShipType } from '~/lib/fleet'
 
 // Rails sends these props from MatchesController. It keeps `opponent` and `result` up to date.
 const props = defineProps<{
@@ -11,6 +13,7 @@ const props = defineProps<{
   result: 'won' | 'lost' | null
   rows: string[]
   columns: number[]
+  fleet: ShipType[]
 }>()
 
 const dialog = useTemplateRef('dialog')
@@ -52,8 +55,11 @@ function resign() {
     </div>
   </div>
 
-  <p v-if="!result" class="mt-4">Placing ships isn't possible yet.</p>
-  <GameGrid :rows="rows" :columns="columns" class="mt-6" />
+  <template v-if="!result">
+    <p class="mt-4">You can arrange your ships, but locking them isn't possible yet.</p>
+    <FleetPlacement :rows="rows" :columns="columns" :fleet="fleet" class="mt-6" />
+  </template>
+  <GameGrid v-else :rows="rows" :columns="columns" class="mt-6" />
 
   <dialog v-if="!result" ref="dialog" class="modal" aria-labelledby="resign-title">
     <div class="modal-box">

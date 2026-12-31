@@ -7,8 +7,9 @@ class MatchesController < InertiaController
       id: player.match_id,
       opponent: InertiaRails.live(opponent, :online) { { username: opponent.username, online: opponent.online? } },
       result: InertiaRails.live(player.match, :result) { player.result },
-      rows: ("A".."J").to_a,
-      columns: (1..10).to_a
+      rows: Grid::ROWS,
+      columns: Grid::COLUMNS,
+      fleet: Fleet.ships
     }
   end
 end

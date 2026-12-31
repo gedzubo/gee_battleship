@@ -53,9 +53,14 @@ Show results by shape, not colour, so they work in black and white and for colou
 
 ## Ships
 
-We draw our own ships as SVGs, seen from above and sized to the grid's cells. They stay sharp at any size, rotate easily and add no dependency. These are first drafts, to be finished when we build ship placement:
+We draw our own ships as SVGs, seen from above and sized to the grid's cells. They stay sharp at any size, rotate easily and add no dependency. They are in `app/frontend/components/ShipDrawing.vue`.
 
-![Draft drawings of the five ships](images/ship-drafts.svg)
+While a ship is being placed, the cells under it show whether it fits:
+
+| Position | Looks like |
+|---|---|
+| Fits | Solid grey cells |
+| Doesn't fit | A dashed outline and a cross in each cell |
 
 ## Using other people's artwork
 

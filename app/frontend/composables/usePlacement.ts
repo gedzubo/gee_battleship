@@ -1,0 +1,135 @@
+import { computed, ref } from 'vue'
+import {
+  cellsOf,
+  fits,
+  isOnGrid,
+  isValidFleet,
+  sameCell,
+  type Cell,
+  type Direction,
+  type GridSize,
+  type PlacedShip,
+  type ShipType,
+} from '~/lib/fleet'
+
+// The ship being placed or moved. `grabbed` counts the cells from the ship's first
+// cell to the one under the pointer, which stays there while the ship turns.
+type HeldShip = { type: string; direction: Direction; grabbed: number }
+
+// The state of a fleet while its player arranges it. Only the refs are stored.
+// Vue works out the rest from them, so the two can't disagree.
+export function usePlacement(fleet: ShipType[], grid: GridSize) {
+  const ships = ref<PlacedShip[]>([])
+  const held = ref<HeldShip | null>(null)
+  const pointedAt = ref<Cell | null>(null)
+  const lastDirection = ref<Direction>('horizontal')
+
+  const heldType = computed(() => fleet.find(({ type }) => type === held.value?.type) ?? null)
+  const isComplete = computed(() => isValidFleet(ships.value, fleet, grid))
+
+  // Where the held ship was grabbed, if it is already on the grid.
+  const home = computed(() => {
+    const ship = held.value && placed(held.value.type)
+    return ship && held.value ? cellsOf(ship, fleet)[held.value.grabbed]! : null
+  })
+
+  // Where the held ship would go if it were put down now.
+  const candidate = computed<PlacedShip | null>(() => {
+    if (!held.value || !pointedAt.value) return null
+
+    const { type, direction, grabbed } = held.value
+    const { row, column } = pointedAt.value
+    return direction === 'horizontal'
+      ? { type, direction, row, column: column - grabbed }
+      : { type, direction, row: row - grabbed, column }
+  })
+
+  const preview = computed(() => {
+    const ship = candidate.value
+    if (!ship) return null
+
+    const others = ships.value.filter(({ type }) => type !== ship.type)
+    return {
+      cells: cellsOf(ship, fleet).filter((cell) => isOnGrid(cell, grid)),
+      fits: fits(ship, others, fleet, grid),
+    }
+  })
+
+  function placed(type: string) {
+    return ships.value.find((ship) => ship.type === type)
+  }
+
+  function shipAt(cell: Cell) {
+    return ships.value.find((ship) => cellsOf(ship, fleet).some((other) => sameCell(cell, other)))
+  }
+
+  function pickUp(type: string, grabbed = 0) {
+    held.value = { type, direction: placed(type)?.direction ?? lastDirection.value, grabbed }
+    pointedAt.value = home.value
+  }
+
+  // Leaving the grid shows a placed ship back where it was.
+  function pointAt(cell: Cell | null) {
+    if (held.value) pointedAt.value = cell ?? home.value
+  }
+
+  function putDown() {
+    if (!candidate.value || !preview.value?.fits) return false
+
+    const ship = candidate.value
+    ships.value = [...ships.value.filter(({ type }) => type !== ship.type), ship]
+    return true
+  }
+
+  // Puts down the held ship, or picks up the one in this cell.
+  function choose(cell: Cell) {
+    if (held.value) {
+      pointAt(cell)
+      if (putDown()) release()
+      return
+    }
+
+    const ship = shipAt(cell)
+    if (ship) {
+      pickUp(
+        ship.type,
+        cellsOf(ship, fleet).findIndex((other) => sameCell(cell, other)),
+      )
+    }
+  }
+
+  function rotate() {
+    if (!held.value) return
+
+    held.value.direction = held.value.direction === 'horizontal' ? 'vertical' : 'horizontal'
+    lastDirection.value = held.value.direction
+    // A placed ship that hasn't been moved turns on the spot, if there is room.
+    if (home.value && pointedAt.value && sameCell(home.value, pointedAt.value)) putDown()
+  }
+
+  function release() {
+    held.value = null
+    pointedAt.value = null
+  }
+
+  function remove() {
+    ships.value = ships.value.filter(({ type }) => type !== held.value?.type)
+    release()
+  }
+
+  return {
+    ships,
+    held,
+    heldType,
+    preview,
+    isComplete,
+    placed,
+    shipAt,
+    pickUp,
+    pointAt,
+    choose,
+    rotate,
+    release,
+    remove,
+  }
+}
