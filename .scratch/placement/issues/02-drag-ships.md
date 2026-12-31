@@ -1,6 +1,6 @@
 # Drag ships
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01
 
 ## Why
@@ -16,8 +16,8 @@ Dragging is the most natural way to place a ship with a mouse.
 
 ## Done when
 
-- [ ] Ships can be dragged from the tray to the grid, around the grid, and back to the tray
-- [ ] R rotates a ship mid-drag
-- [ ] A ship dropped where it doesn't fit returns to where it came from
-- [ ] Clicking still works as before
-- [ ] `bin/ci` passes
+- [x] Ships can be dragged from the tray to the grid, around the grid, and back to the tray
+- [x] R rotates a ship mid-drag
+- [x] A ship dropped where it doesn't fit returns to where it came from
+- [x] Clicking still works as before
+- [x] `bin/ci` passes

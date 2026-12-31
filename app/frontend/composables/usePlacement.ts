@@ -63,8 +63,8 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     return ships.value.find((ship) => cellsOf(ship, fleet).some((other) => sameCell(cell, other)))
   }
 
-  function pickUp(type: string, grabbed = 0) {
-    held.value = { type, direction: placed(type)?.direction ?? lastDirection.value, grabbed }
+  function pickUp(type: string, grabbed = 0, direction = lastDirection.value) {
+    held.value = { type, direction: placed(type)?.direction ?? direction, grabbed }
     pointedAt.value = home.value
   }
 
@@ -81,29 +81,36 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     return true
   }
 
-  // Puts down the held ship, or picks up the one in this cell.
-  function choose(cell: Cell) {
-    if (held.value) {
-      pointAt(cell)
-      if (putDown()) release()
-      return
-    }
-
+  function pickUpAt(cell: Cell) {
     const ship = shipAt(cell)
-    if (ship) {
-      pickUp(
-        ship.type,
-        cellsOf(ship, fleet).findIndex((other) => sameCell(cell, other)),
-      )
-    }
+    if (!ship) return
+
+    const grabbed = cellsOf(ship, fleet).findIndex((other) => sameCell(cell, other))
+    pickUp(ship.type, grabbed)
   }
 
-  function rotate() {
+  // Puts down the held ship, or picks up the one in this cell.
+  function choose(cell: Cell) {
+    if (!held.value) return pickUpAt(cell)
+
+    pointAt(cell)
+    if (putDown()) release()
+  }
+
+  // Ends a drag. A ship that doesn't fit returns to where it came from.
+  function drop() {
+    putDown()
+    release()
+  }
+
+  // A ship that is being dragged only turns for good once it is dropped.
+  function rotate({ dragging = false } = {}) {
     if (!held.value) return
 
     held.value.direction = held.value.direction === 'horizontal' ? 'vertical' : 'horizontal'
     lastDirection.value = held.value.direction
-    // A placed ship that hasn't been moved turns on the spot, if there is room.
+    // Otherwise, a placed ship that hasn't been moved turns on the spot, if there is room.
+    if (dragging) return
     if (home.value && pointedAt.value && sameCell(home.value, pointedAt.value)) putDown()
   }
 
@@ -126,8 +133,10 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     placed,
     shipAt,
     pickUp,
+    pickUpAt,
     pointAt,
     choose,
+    drop,
     rotate,
     release,
     remove,

@@ -91,3 +91,14 @@ test('is complete once every ship is placed', () => {
 
   expect(placement.isComplete.value).toBe(true)
 })
+
+test('returns a dropped ship that does not fit, even after turning it', () => {
+  const placement = placeCruiser(2, 3)
+  placement.pickUpAt(at(2, 3))
+  placement.rotate({ dragging: true })
+  placement.pointAt(at(10, 10))
+  placement.drop()
+
+  expect(placement.ships.value).toMatchObject([{ direction: 'horizontal', row: 2, column: 3 }])
+  expect(placement.held.value).toBeNull()
+})

@@ -2,7 +2,7 @@
 // A 10×10 grid. It reports what the user points at and chooses, and the parent decides what that
 // means. The `cell` slot fills one cell. The default slot lies over the whole grid, for ships.
 import { ref, useTemplateRef } from 'vue'
-import { sameCell, type Cell } from '~/lib/fleet'
+import { isOnGrid, sameCell, type Cell } from '~/lib/fleet'
 
 const props = defineProps<{
   rows: string[]
@@ -11,7 +11,11 @@ const props = defineProps<{
   describe?: (cell: Cell) => string | undefined
 }>()
 
-const emit = defineEmits<{ point: [cell: Cell | null]; choose: [cell: Cell] }>()
+const emit = defineEmits<{
+  point: [cell: Cell | null]
+  choose: [cell: Cell]
+  press: [cell: Cell, event: PointerEvent]
+}>()
 
 const grid = useTemplateRef('grid')
 
@@ -39,6 +43,18 @@ function focus(cell: Cell) {
   current.value = cell
   emit('point', cell)
 }
+
+// The cell at a position in the window, for following a drag.
+function cellAt({ x, y }: { x: number; y: number }): Cell | null {
+  const area = grid.value!.getBoundingClientRect()
+  // The labels fill the first row and column, so they count as 0.
+  const row = Math.floor(((y - area.top) / area.height) * (props.rows.length + 1))
+  const column = Math.floor(((x - area.left) / area.width) * (props.columns.length + 1))
+  const cell = { row, column }
+  return isOnGrid(cell, { rows: props.rows.length, columns: props.columns.length }) ? cell : null
+}
+
+defineExpose({ cellAt })
 
 function label(cell: Cell) {
   const name = `${props.rows[cell.row - 1]}${props.columns[cell.column - 1]}`
@@ -71,11 +87,12 @@ function label(cell: Cell) {
           v-for="cell in [{ row: rowIndex + 1, column: columnIndex + 1 }]"
           :key="`${cell.row}-${cell.column}`"
           type="button"
-          class="-mt-px -ml-px size-[calc(2.5rem+1px)] *:pointer-events-none cursor-pointer border border-base-content/30 hover:bg-base-200 focus-visible:z-10 focus-visible:outline-2"
+          class="-mt-px -ml-px size-[calc(2.5rem+1px)] *:pointer-events-none cursor-pointer border border-base-content/30 hover:bg-base-200 outline-base-content focus-visible:z-10 focus-visible:outline-2"
           :aria-label="label(cell)"
           :data-cell="`${cell.row}-${cell.column}`"
           :tabindex="sameCell(cell, current) ? 0 : -1"
           @pointerenter="emit('point', cell)"
+          @pointerdown="emit('press', cell, $event)"
           @focus="focus(cell)"
           @click="emit('choose', cell)"
         >

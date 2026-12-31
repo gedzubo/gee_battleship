@@ -79,4 +79,48 @@ class MatchSystemTest < ApplicationSystemTestCase
     assert_selector "[aria-label='C2, Destroyer']"
     assert_text "Placed", count: 2
   end
+
+  test "dragging ships" do
+    match = Match.start(users(:alice), users(:bob))
+    visit match_path(match)
+
+    # From the tray, grabbed by the middle of its five cells.
+    drag(find("[data-test=pick-carrier] svg"), cell("B4"))
+    assert_ship "Carrier", %w[B2 B3 B4 B5 B6]
+    assert_no_selector "[aria-pressed=true]"
+
+    # Around the grid, by its second cell, rotating on the way.
+    drag(cell("B3"), cell("E8")) { |mouse| mouse.send_keys("r") }
+    assert_ship "Carrier", %w[D8 E8 F8 G8 H8]
+
+    # Off the edge, onto the page, and cancelled with Escape: it returns.
+    drag(cell("D8"), cell("J1"))
+    drag(cell("D8"), find("h1"))
+    drag(cell("D8"), cell("D1")) { |mouse| mouse.send_keys(:escape) }
+    assert_no_selector "[data-test=drag]"
+    assert_ship "Carrier", %w[D8 E8 F8 G8 H8]
+
+    # Clicking still works afterwards.
+    cell("D8").click
+    cell("A1").click
+    assert_ship "Carrier", %w[A1 B1 C1 D1 E1]
+
+    drag(cell("A1"), find("#ship-tray-title"))
+    assert_ship "Carrier", []
+  end
+
+  private
+    def cell(name) = find("[aria-label='#{name}'], [aria-label^='#{name},']")
+
+    def assert_ship(name, cells)
+      assert_selector "[aria-label$=', #{name}']", count: cells.size
+      cells.each { |cell| assert_selector "[aria-label='#{cell}, #{name}']" }
+    end
+
+    # The block can press keys on the way.
+    def drag(from, to)
+      mouse = page.driver.browser.action.move_to(from.native).pointer_down(:left).move_by(10, 10)
+      yield mouse if block_given?
+      mouse.move_to(to.native).pointer_up(:left).perform
+    end
 end
