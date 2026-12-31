@@ -35,6 +35,10 @@ _Avoid_: Challenge, request
 **Lobby**:
 Where users see who is online, handle invitations and find their matches.
 
+**Placement**:
+The first part of a match, in which both players arrange their fleets at the same time. It ends when both are ready.
+_Avoid_: Setup, deployment
+
 **Ready**:
 The state of a player who has finished placing their fleet and locked it. Shooting starts once both players are ready.
 
