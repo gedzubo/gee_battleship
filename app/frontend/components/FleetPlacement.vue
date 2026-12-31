@@ -6,9 +6,18 @@ import ShipDrawing from '~/components/ShipDrawing.vue'
 import ShipTray from '~/components/ShipTray.vue'
 import { useDrag, type Point } from '~/composables/useDrag'
 import { usePlacement } from '~/composables/usePlacement'
-import { sameCell, type Cell, type Direction, type PlacedShip, type ShipType } from '~/lib/fleet'
+import { sameCell, shipAt, type Cell, type PlacedShip, type ShipType } from '~/lib/fleet'
+import { shipDimensions } from '~/lib/ship_dimensions'
 
-const props = defineProps<{ rows: string[]; columns: number[]; fleet: ShipType[] }>()
+const props = defineProps<{
+  rows: string[]
+  columns: number[]
+  fleet: ShipType[]
+  // While the fleet is being sent.
+  sending: boolean
+}>()
+
+const emit = defineEmits<{ ready: [ships: PlacedShip[]] }>()
 
 const placement = usePlacement(props.fleet, {
   rows: props.rows.length,
@@ -38,7 +47,7 @@ function pressTray(type: string, grabbed: number, event: PointerEvent) {
 }
 
 function pressGrid(cell: Cell, event: PointerEvent) {
-  if (placement.shipAt(cell)) start(event, () => placement.pickUpAt(cell))
+  if (shipAt(cell, ships.value, props.fleet)) start(event, () => placement.pickUpAt(cell))
 }
 
 // A drag follows the pointer by itself, and covers the grid.
@@ -75,34 +84,9 @@ function pick(type: string) {
   else placement.pickUp(type)
 }
 
-function typeOf(ship: PlacedShip) {
-  return props.fleet.find(({ type }) => type === ship.type)!
-}
-
-function describe(cell: Cell) {
-  const ship = placement.shipAt(cell)
-  return ship && typeOf(ship).name
-}
-
 function isPreviewed(cell: Cell) {
   if (pointer.value && overTray.value) return false
   return preview.value?.cells.some((other) => sameCell(cell, other))
-}
-
-function dimensions({ size }: ShipType, direction: Direction) {
-  const horizontal = direction === 'horizontal'
-  return {
-    width: `${(horizontal ? size : 1) * 2.5}rem`,
-    height: `${(horizontal ? 1 : size) * 2.5}rem`,
-  }
-}
-
-function position(ship: PlacedShip) {
-  return {
-    left: `${(ship.column - 1) * 2.5}rem`,
-    top: `${(ship.row - 1) * 2.5}rem`,
-    ...dimensions(typeOf(ship), ship.direction),
-  }
 }
 
 // Keeps the middle of the grabbed cell under the pointer.
@@ -113,7 +97,7 @@ function draggedPosition({ x, y }: Point) {
   return {
     left: `calc(${x}px - ${horizontal ? before : '1.25rem'})`,
     top: `calc(${y}px - ${horizontal ? '1.25rem' : before})`,
-    ...dimensions(heldType.value!, direction),
+    ...shipDimensions(heldType.value!, direction),
   }
 }
 
@@ -136,7 +120,9 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       ref="grid"
       :rows="rows"
       :columns="columns"
-      :describe="describe"
+      :ships="ships"
+      :fleet="fleet"
+      :held="held?.type"
       @point="pointAt"
       @choose="placement.choose"
       @press="pressGrid"
@@ -155,17 +141,6 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
           <span v-if="!preview?.fits" class="icon-[lucide--x] size-5" aria-hidden="true"></span>
         </span>
       </template>
-
-      <ShipDrawing
-        v-for="ship in ships"
-        :key="ship.type"
-        :ship="typeOf(ship)"
-        :direction="ship.direction"
-        class="absolute"
-        :class="{ 'opacity-40': held?.type === ship.type }"
-        :style="position(ship)"
-        :data-test="`placed-${ship.type}`"
-      />
     </GameGrid>
 
     <ShipTray
@@ -175,11 +150,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       :held="held?.type ?? null"
       :hint="hint"
       :warning="doesNotFit"
+      :can-get-ready="isComplete && !sending"
       @pick="pick"
       @press="pressTray"
       @rotate="placement.rotate()"
       @remove="placement.remove"
       @random="placement.placeAtRandom"
+      @ready="emit('ready', ships)"
     />
 
     <!-- Covers the page during a drag, so that nothing else reacts to the pointer. -->

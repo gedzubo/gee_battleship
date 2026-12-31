@@ -1,6 +1,6 @@
 # Lock the fleet with "Ready"
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 01
 
 ## Why
@@ -17,10 +17,10 @@ The server has to check and keep each fleet before shooting can start.
 
 ## Done when
 
-- [ ] "Ready" is available once all five ships are placed, and locks the fleet
-- [ ] The fleet is still there after a refresh, and the player's other tabs show it too
-- [ ] The opponent sees "Alice is ready" live, and both see when both fleets are ready
-- [ ] The server refuses invalid fleets, a second fleet, a fleet for a finished match, and one from anyone but the two players
-- [ ] After a refusal, the ships stay in place and an error message appears
-- [ ] A test proves that the opponent's ships are never in the page data
-- [ ] `bin/ci` passes
+- [x] "Ready" is available once all five ships are placed, and locks the fleet
+- [x] The fleet is still there after a refresh, and the player's other tabs show it too
+- [x] The opponent sees live that Alice is ready, and both see when both fleets are ready
+- [x] The server refuses invalid fleets, a second fleet, a fleet for a finished match, and one from anyone but the two players
+- [x] After a refusal, the ships stay in place and an error message appears
+- [x] A test proves that the opponent's ships are never in the page data
+- [x] `bin/ci` passes

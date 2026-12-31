@@ -18,6 +18,7 @@ function mountMatch(props = {}) {
       id: 7,
       opponent: { username: 'Bob', online: true },
       result: null,
+      placement: { ready: false, opponentReady: false, ships: [] },
       rows: ['A', 'B'],
       columns: [1, 2],
       fleet: [{ type: 'destroyer', name: 'Destroyer', size: 2 }],
@@ -63,4 +64,32 @@ test('has ships to place only while the match is open', async () => {
 
   await page.setProps({ result: 'won' })
   expect(page.text()).not.toContain('Your ships')
+})
+
+test.each([
+  [false, false, 'Place your ships, then press Ready.'],
+  [false, true, 'Bob is ready and waiting for you.'],
+  [true, false, 'Your fleet is locked. Waiting for Bob to get ready.'],
+  [true, true, "Both fleets are ready. Shooting isn't possible yet."],
+])('says who is ready: you %s, opponent %s', (ready, opponentReady, text) => {
+  const page = mountMatch({ placement: { ready, opponentReady, ships: [] } })
+
+  expect(page.get('[role="status"]').text()).toBe(text)
+  expect(page.get('[aria-label="Opponent"]').text().includes('Ready')).toBe(opponentReady)
+  expect(page.text().includes('Your ships')).toBe(!ready)
+})
+
+test('sends the fleet, and shows why it was refused', async () => {
+  const page = mountMatch()
+  await page.get('[data-test="random"]').trigger('click')
+  await page.get('[data-test="ready"]').trigger('click')
+
+  const [url, data, options] = vi.mocked(router.post).mock.calls[0]!
+  expect(url).toBe('/matches/7/fleet')
+  expect(data).toMatchObject({ ships: [{ type: 'destroyer' }] })
+
+  options!.onError!({ fleet: 'Not allowed.' })
+  await page.vm.$nextTick()
+  expect(page.get('[role="alert"]').text()).toBe('Not allowed.')
+  expect(page.find('[data-test="placed-destroyer"]').exists()).toBe(true)
 })

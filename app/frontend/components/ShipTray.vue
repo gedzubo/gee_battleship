@@ -12,6 +12,7 @@ defineProps<{
   hint: string
   // Whether the hint is about a problem.
   warning: boolean
+  canGetReady: boolean
 }>()
 
 const emit = defineEmits<{
@@ -21,6 +22,7 @@ const emit = defineEmits<{
   rotate: []
   remove: []
   random: []
+  ready: []
 }>()
 
 const tray = useTemplateRef('tray')
@@ -100,5 +102,17 @@ defineExpose({ contains })
       <span class="icon-[lucide--shuffle] size-4" aria-hidden="true"></span>
       Place at random
     </button>
+
+    <button
+      type="button"
+      class="btn mt-6 w-full btn-primary"
+      :disabled="!canGetReady"
+      aria-describedby="ready-note"
+      data-test="ready"
+      @click="emit('ready')"
+    >
+      Ready
+    </button>
+    <p id="ready-note" class="mt-2 text-sm">You can't move your ships after this.</p>
   </section>
 </template>

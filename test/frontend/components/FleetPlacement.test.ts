@@ -9,7 +9,7 @@ const rows = [...'ABCDEFGHIJ']
 const columns = rows.map((_, index) => index + 1)
 
 function mountPlacement() {
-  const page = mount(FleetPlacement, { props: { rows, columns, fleet } })
+  const page = mount(FleetPlacement, { props: { rows, columns, fleet, sending: false } })
   return {
     page,
     click: (test: string) => page.get(`[data-test="${test}"]`).trigger('click'),
@@ -96,4 +96,18 @@ test('places the whole fleet at random, and lets it be moved', async () => {
   await click('pick-destroyer')
   await click('remove')
   expect(covered()).toHaveLength(15)
+})
+
+test('can get ready once every ship is placed, but not while sending', async () => {
+  const { page, click } = mountPlacement()
+  const ready = page.get<HTMLButtonElement>('[data-test="ready"]')
+  expect(ready.element.disabled).toBe(true)
+
+  await click('random')
+  expect(ready.element.disabled).toBe(false)
+  await click('ready')
+  expect(page.emitted('ready')?.[0]?.[0]).toHaveLength(5)
+
+  await page.setProps({ sending: true })
+  expect(ready.element.disabled).toBe(true)
 })

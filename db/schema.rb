@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   create_table "invitations", force: :cascade do |t|
     t.integer "inviter_id", null: false
     t.integer "invitee_id", null: false
@@ -39,6 +39,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
     t.string "result"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.datetime "ready_at"
     t.index ["match_id", "user_id"], name: "index_players_on_match_id_and_user_id", unique: true
     t.index ["user_id"], name: "index_players_on_one_open_match_per_user", unique: true, where: "result IS NULL"
     t.index ["user_id"], name: "index_players_on_user_id"
@@ -51,6 +52,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["user_id"], name: "index_sessions_on_user_id"
+  end
+
+  create_table "ships", force: :cascade do |t|
+    t.integer "player_id", null: false
+    t.string "type", null: false
+    t.integer "row", null: false
+    t.integer "column", null: false
+    t.string "direction", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["player_id", "type"], name: "index_ships_on_player_id_and_type", unique: true
+    t.check_constraint "\"row\" BETWEEN 1 AND 10 AND \"column\" BETWEEN 1 AND 10", name: "ships_position"
+    t.check_constraint "direction IN ('horizontal', 'vertical')", name: "ships_direction"
+    t.check_constraint "type IN ('carrier', 'battleship', 'cruiser', 'submarine', 'destroyer')", name: "ships_type"
   end
 
   create_table "users", force: :cascade do |t|
@@ -67,4 +82,5 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_29_170000) do
   add_foreign_key "players", "matches"
   add_foreign_key "players", "users"
   add_foreign_key "sessions", "users"
+  add_foreign_key "ships", "players"
 end

@@ -6,6 +6,7 @@ import {
   isValidFleet,
   randomFleet,
   sameCell,
+  shipAt,
   type Cell,
   type Direction,
   type GridSize,
@@ -60,10 +61,6 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     return ships.value.find((ship) => ship.type === type)
   }
 
-  function shipAt(cell: Cell) {
-    return ships.value.find((ship) => cellsOf(ship, fleet).some((other) => sameCell(cell, other)))
-  }
-
   function pickUp(type: string, grabbed = 0, direction = lastDirection.value) {
     held.value = { type, direction: placed(type)?.direction ?? direction, grabbed }
     pointedAt.value = home.value
@@ -83,7 +80,7 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
   }
 
   function pickUpAt(cell: Cell) {
-    const ship = shipAt(cell)
+    const ship = shipAt(cell, ships.value, fleet)
     if (!ship) return
 
     const grabbed = cellsOf(ship, fleet).findIndex((other) => sameCell(cell, other))
@@ -138,7 +135,6 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     preview,
     isComplete,
     placed,
-    shipAt,
     pickUp,
     pickUpAt,
     pointAt,

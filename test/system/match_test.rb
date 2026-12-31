@@ -109,7 +109,43 @@ class MatchSystemTest < ApplicationSystemTestCase
     assert_ship "Carrier", []
   end
 
+  test "getting ready" do
+    match = Match.start(users(:alice), users(:bob))
+    visit match_path(match)
+    second_tab = open_new_window
+    within_window(second_tab) { visit match_path(match) }
+    using_session("bob") { visit match_path(match) }
+
+    assert_button "Ready", disabled: true
+    click_on "Place at random"
+    click_on "Ready"
+    assert_text "Your fleet is locked. Waiting for Bob to get ready."
+    assert_no_text "Your ships"
+    fleet = ship_cells
+    assert_equal 17, fleet.size
+
+    # A second tab locks too, and so does the page after a refresh.
+    within_window second_tab do
+      assert_text "Your fleet is locked."
+      assert_equal fleet, ship_cells
+    end
+    visit match_path(match)
+    assert_text "Your fleet is locked."
+    assert_equal fleet, ship_cells
+
+    using_session "bob" do
+      assert_text "Alice is ready and waiting for you."
+      assert_empty ship_cells
+      click_on "Place at random"
+      click_on "Ready"
+      assert_text "Both fleets are ready."
+    end
+    assert_text "Both fleets are ready."
+  end
+
   private
+    def ship_cells = all("[data-cell][aria-label*=',']", wait: 0).map { |cell| cell["aria-label"] }
+
     def cell(name) = find("[aria-label='#{name}'], [aria-label^='#{name},']")
 
     def assert_ship(name, cells)

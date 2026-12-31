@@ -40,6 +40,10 @@ export function fits(ship: PlacedShip, others: PlacedShip[], fleet: ShipType[], 
   )
 }
 
+export function shipAt(cell: Cell, ships: PlacedShip[], fleet: ShipType[]) {
+  return ships.find((ship) => cellsOf(ship, fleet).some((other) => sameCell(cell, other)))
+}
+
 export function isValidFleet(ships: PlacedShip[], fleet: ShipType[], grid: GridSize) {
   return (
     ships.length === fleet.length &&

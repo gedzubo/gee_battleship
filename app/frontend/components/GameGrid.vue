@@ -1,15 +1,25 @@
 <script setup lang="ts">
-// A 10×10 grid. It reports what the user points at and chooses, and the parent decides what that
-// means. The `cell` slot fills one cell. The default slot lies over the whole grid, for ships.
+// A 10×10 grid with ships on it. It reports what the user points at and chooses, and the parent
+// decides what that means. The `cell` slot fills one cell.
 import { ref, useTemplateRef } from 'vue'
-import { isOnGrid, sameCell, type Cell } from '~/lib/fleet'
+import ShipDrawing from '~/components/ShipDrawing.vue'
+import { isOnGrid, sameCell, shipAt, type Cell, type PlacedShip, type ShipType } from '~/lib/fleet'
+import { shipDimensions } from '~/lib/ship_dimensions'
 
-const props = defineProps<{
-  rows: string[]
-  columns: number[]
-  // What a cell holds, for screen readers.
-  describe?: (cell: Cell) => string | undefined
-}>()
+const props = withDefaults(
+  defineProps<{
+    rows: string[]
+    columns: number[]
+    // The kinds of ship, and those on this grid.
+    fleet?: ShipType[]
+    ships?: PlacedShip[]
+    // The type of the ship being moved, which is drawn faintly.
+    held?: string
+    // Whether clicking a cell does nothing.
+    readonly?: boolean
+  }>(),
+  { fleet: () => [], ships: () => [], held: undefined },
+)
 
 const emit = defineEmits<{
   point: [cell: Cell | null]
@@ -58,8 +68,20 @@ defineExpose({ cellAt })
 
 function label(cell: Cell) {
   const name = `${props.rows[cell.row - 1]}${props.columns[cell.column - 1]}`
-  const description = props.describe?.(cell)
-  return description ? `${name}, ${description}` : name
+  const ship = shipAt(cell, props.ships, props.fleet)
+  return ship ? `${name}, ${typeOf(ship).name}` : name
+}
+
+function typeOf(ship: PlacedShip) {
+  return props.fleet.find(({ type }) => type === ship.type)!
+}
+
+function position(ship: PlacedShip) {
+  return {
+    left: `${(ship.column - 1) * 2.5}rem`,
+    top: `${(ship.row - 1) * 2.5}rem`,
+    ...shipDimensions(typeOf(ship), ship.direction),
+  }
 }
 </script>
 
@@ -87,7 +109,8 @@ function label(cell: Cell) {
           v-for="cell in [{ row: rowIndex + 1, column: columnIndex + 1 }]"
           :key="`${cell.row}-${cell.column}`"
           type="button"
-          class="-mt-px -ml-px size-[calc(2.5rem+1px)] *:pointer-events-none cursor-pointer border border-base-content/30 hover:bg-base-200 outline-base-content focus-visible:z-10 focus-visible:outline-2"
+          class="-mt-px -ml-px size-[calc(2.5rem+1px)] *:pointer-events-none border border-base-content/30 outline-base-content focus-visible:z-10 focus-visible:outline-2"
+          :class="readonly ? 'cursor-default' : 'cursor-pointer hover:bg-base-200'"
           :aria-label="label(cell)"
           :data-cell="`${cell.row}-${cell.column}`"
           :tabindex="sameCell(cell, current) ? 0 : -1"
@@ -102,7 +125,16 @@ function label(cell: Cell) {
     </template>
 
     <div class="pointer-events-none absolute top-10 left-10">
-      <slot></slot>
+      <ShipDrawing
+        v-for="ship in ships"
+        :key="ship.type"
+        :ship="typeOf(ship)"
+        :direction="ship.direction"
+        class="absolute"
+        :class="{ 'opacity-40': held === ship.type }"
+        :style="position(ship)"
+        :data-test="`placed-${ship.type}`"
+      />
     </div>
   </div>
 </template>

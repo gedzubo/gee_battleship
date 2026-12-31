@@ -1,6 +1,8 @@
 import { mount } from '@vue/test-utils'
 import { expect, test } from 'vitest'
 import GameGrid from '~/components/GameGrid.vue'
+import type { PlacedShip } from '~/lib/fleet'
+import { fleet } from '../fleet'
 
 const props = { rows: ['A', 'B'], columns: [1, 2, 3] }
 
@@ -22,10 +24,11 @@ test('tells its parent which cell was pointed at and chosen', async () => {
   expect(grid.emitted('choose')).toEqual([[{ row: 2, column: 3 }]])
 })
 
-test('adds what a cell holds to its name', () => {
-  const describe = ({ row }: { row: number }) => (row === 2 ? 'Cruiser' : undefined)
-  const grid = mount(GameGrid, { props: { ...props, describe } })
+test('draws ships, and adds them to the names of their cells', () => {
+  const ships: PlacedShip[] = [{ type: 'cruiser', direction: 'horizontal', row: 2, column: 1 }]
+  const grid = mount(GameGrid, { props: { ...props, fleet, ships } })
 
+  expect(grid.findAll('[data-test="placed-cruiser"]')).toHaveLength(1)
   expect(grid.find('[aria-label="A1"]').exists()).toBe(true)
   expect(grid.find('[aria-label="B1, Cruiser"]').exists()).toBe(true)
 })
