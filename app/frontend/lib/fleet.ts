@@ -47,3 +47,25 @@ export function isValidFleet(ships: PlacedShip[], fleet: ShipType[], grid: GridS
     ships.every((ship, index) => fits(ship, ships.slice(index + 1), fleet, grid))
   )
 }
+
+// Every position where a ship fits is equally likely. Each ship sees the ones placed before it.
+export function randomFleet(fleet: ShipType[], grid: GridSize): PlacedShip[] {
+  return fleet.reduce<PlacedShip[]>((ships, { type }) => {
+    const positions = allPositions(type, grid).filter((ship) => fits(ship, ships, fleet, grid))
+    const ship = positions[Math.floor(Math.random() * positions.length)]
+    if (!ship) throw new Error(`There is no room for the ${type}`)
+    return [...ships, ship]
+  }, [])
+}
+
+function allPositions(type: string, grid: GridSize): PlacedShip[] {
+  const directions: Direction[] = ['horizontal', 'vertical']
+  return directions.flatMap((direction) =>
+    Array.from({ length: grid.rows * grid.columns }, (_, index) => ({
+      type,
+      direction,
+      row: Math.floor(index / grid.columns) + 1,
+      column: (index % grid.columns) + 1,
+    })),
+  )
+}

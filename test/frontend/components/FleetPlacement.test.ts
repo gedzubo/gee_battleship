@@ -81,3 +81,19 @@ test('removes a placed ship', async () => {
 
   expect(covered()).toEqual([])
 })
+
+test('places the whole fleet at random, and lets it be moved', async () => {
+  const { page, click, clickCell, covered } = mountPlacement()
+  await click('pick-destroyer')
+  await clickCell('B2')
+  await click('pick-destroyer')
+
+  await click('random')
+  expect(covered()).toHaveLength(17)
+  expect(page.get('[role="status"]').text()).toContain('All ships are placed')
+  expect(page.find('[aria-pressed="true"]').exists()).toBe(false)
+
+  await click('pick-destroyer')
+  await click('remove')
+  expect(covered()).toHaveLength(15)
+})

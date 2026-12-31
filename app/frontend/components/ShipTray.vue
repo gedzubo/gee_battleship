@@ -20,6 +20,7 @@ const emit = defineEmits<{
   press: [type: string, grabbed: number, event: PointerEvent]
   rotate: []
   remove: []
+  random: []
 }>()
 
 const tray = useTemplateRef('tray')
@@ -95,5 +96,9 @@ defineExpose({ contains })
         Remove
       </button>
     </div>
+    <button type="button" class="btn mt-2 btn-outline" data-test="random" @click="emit('random')">
+      <span class="icon-[lucide--shuffle] size-4" aria-hidden="true"></span>
+      Place at random
+    </button>
   </section>
 </template>

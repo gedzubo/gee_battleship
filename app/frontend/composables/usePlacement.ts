@@ -4,6 +4,7 @@ import {
   fits,
   isOnGrid,
   isValidFleet,
+  randomFleet,
   sameCell,
   type Cell,
   type Direction,
@@ -124,6 +125,12 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     release()
   }
 
+  // Replaces any ships already on the grid.
+  function placeAtRandom() {
+    ships.value = randomFleet(fleet, grid)
+    release()
+  }
+
   return {
     ships,
     held,
@@ -140,5 +147,6 @@ export function usePlacement(fleet: ShipType[], grid: GridSize) {
     rotate,
     release,
     remove,
+    placeAtRandom,
   }
 }

@@ -54,7 +54,7 @@ const doesNotFit = computed(() => {
 const hint = computed(() => {
   if (!heldType.value || !held.value) {
     return isComplete.value
-      ? 'All ships are placed. Click one to move it.'
+      ? 'All ships are placed. Drag or click one to move it.'
       : 'Drag your ships onto the grid, or click a ship and then a cell.'
   }
 
@@ -179,6 +179,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       @press="pressTray"
       @rotate="placement.rotate()"
       @remove="placement.remove"
+      @random="placement.placeAtRandom"
     />
 
     <!-- Covers the page during a drag, so that nothing else reacts to the pointer. -->
