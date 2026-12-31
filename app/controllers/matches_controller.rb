@@ -7,8 +7,20 @@ class MatchesController < InertiaController
       id: player.match_id,
       opponent: InertiaRails.live(opponent, :online) { { username: opponent.username, online: opponent.online? } },
       result: InertiaRails.live(player.match, :result) { player.result },
-      rows: ("A".."J").to_a,
-      columns: (1..10).to_a
+      placement: InertiaRails.live(player.match, :placement) { placement(player) },
+      rows: Grid::ROWS,
+      columns: Grid::COLUMNS,
+      fleet: Fleet.ship_types
     }
   end
+
+  private
+    # Never add the opponent's ships. Anything sent here can be read in the browser.
+    def placement(player)
+      {
+        ready: player.ready?,
+        opponentReady: player.opponent.ready?,
+        ships: player.ships.as_json(only: %i[ type row column direction ])
+      }
+    end
 end

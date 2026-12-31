@@ -17,6 +17,9 @@ class MatchesControllerTest < ActionDispatch::IntegrationTest
     assert_nil inertia.props[:result]
     assert_equal %w[A B C D E F G H I J], inertia.props[:rows]
     assert_equal (1..10).to_a, inertia.props[:columns]
+    assert_equal({ ready: false, opponentReady: false, ships: [] }, inertia.props[:placement].to_h.symbolize_keys)
+    assert_equal({ "Carrier" => 5, "Battleship" => 4, "Cruiser" => 3, "Submarine" => 3, "Destroyer" => 2 },
+      inertia.props[:fleet].to_h { |ship| ship.symbolize_keys.values_at(:name, :size) })
   end
 
   test "keeps Hotwire and Vue on separate pages" do

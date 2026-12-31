@@ -61,3 +61,27 @@ A signal can arrive at a bad moment in three ways, and all are covered:
 - **While a form is being sent**, refreshing would cancel the form, and the user would never see its answer. Logging out could then end on the welcome page, without a message.
 
 In the last two cases, `app/frontend/lib/refresh.js` makes the signal wait until the page or form has finished.
+
+## Placing ships
+
+Vue stores only a few facts: where the placed ships are, which ship is held, and which cell the user points at. The covered cells, whether a position fits and whether the fleet is complete are all computed from those, so they can't disagree. This lives in `usePlacement`, and `useDrag` follows the pointer without knowing about ships. Clicking and dragging therefore share one set of rules.
+
+Dragging uses pointer events. A few details matter:
+
+- **The listeners are on the window**, because the pointer soon leaves the ship it pressed.
+- **An invisible layer covers the page during a drag.** Without it, letting go could also click whatever is under the pointer.
+- **The contents of a cell ignore the pointer.** If the element that was pressed is replaced before the release, the browser drops the click.
+- **Ships turn off `touch-action`.** Otherwise the browser takes over a finger's movement to scroll the page.
+- **The target is worked out again when the page scrolls**, because the grid moves under a pointer that stays still.
+
+## The placement rules exist twice
+
+`app/frontend/lib/fleet.ts` answers instantly while a ship is dragged. `app/models/fleet.rb` checks the finished fleet again, because anyone can send a request without using the page. Asking the server about every position would avoid the second copy, but dragging would lag.
+
+Both are tested with `test/fixtures/files/fleets.json`, so a test fails if they disagree. The grid size and the ships are defined only in Ruby and sent to the page.
+
+## Keeping fleets secret
+
+The page gets only its own player's ships. The opponent's page learns that they are ready, and nothing more. When a player gets ready, the live update says only that something changed, and each browser then asks Rails for its own version.
+
+A locked fleet never changes. The ships and the time are saved together while the match is locked, so a second attempt or a resignation at the same moment can't leave half a fleet.

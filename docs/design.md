@@ -26,7 +26,7 @@ If the choice isn't obvious, record it in the feature's spec, with the reason.
 
 ## Rules
 
-- **Colour:** black, white and greys. Keep other colours for errors and warnings, and green for users who are online.
+- **Colour:** black, white and greys. Use red for errors and anything that isn't allowed, such as a ship that doesn't fit (`text-red-700`), and green for good news: users who are online (`bg-green-600`) and things that are done, such as a placed ship (`text-green-700`, which is dark enough to read as small text). Never rely on the colour alone.
 - **Components:** look in daisyUI first, and write your own only if nothing fits.
 - **Theme colours:** use names such as `bg-base-100` and `border-base-content`, not `bg-white` or `border-black`, so the theme can change in one place.
 - **Buttons:** one `btn-primary` per page or dialog, or one per row in a list, such as "Accept" on each invitation. The others use `btn-outline`.
@@ -53,9 +53,14 @@ Show results by shape, not colour, so they work in black and white and for colou
 
 ## Ships
 
-We draw our own ships as SVGs, seen from above and sized to the grid's cells. They stay sharp at any size, rotate easily and add no dependency. These are first drafts, to be finished when we build ship placement:
+We draw our own ships as SVGs, seen from above and sized to the grid's cells. They stay sharp at any size, rotate easily and add no dependency. They are in `app/frontend/components/ShipDrawing.vue`.
 
-![Draft drawings of the five ships](images/ship-drafts.svg)
+While a ship is being placed, the cells under it show whether it fits:
+
+| Position | Looks like |
+|---|---|
+| Fits | Solid grey cells |
+| Doesn't fit | Light red cells, each with a red dashed outline and a red cross |
 
 ## Using other people's artwork
 

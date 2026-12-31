@@ -1,0 +1,439 @@
+[
+  {
+    "name": "ships apart from each other",
+    "valid": true,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "ships that touch",
+    "valid": true,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 2,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 4,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "ships in all four corners",
+    "valid": true,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 7,
+        "column": 10,
+        "direction": "vertical"
+      },
+      {
+        "type": "cruiser",
+        "row": 10,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 1,
+        "column": 10,
+        "direction": "vertical"
+      },
+      {
+        "type": "destroyer",
+        "row": 5,
+        "column": 5,
+        "direction": "vertical"
+      }
+    ]
+  },
+  {
+    "name": "ships in a different order",
+    "valid": true,
+    "ships": [
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "overlapping ships",
+    "valid": false,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 1,
+        "column": 3,
+        "direction": "vertical"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "a ship past the right edge",
+    "valid": false,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 7,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "a ship past the bottom edge",
+    "valid": false,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 7,
+        "column": 10,
+        "direction": "vertical"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "a ship before the first row",
+    "valid": false,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 0,
+        "column": 10,
+        "direction": "vertical"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "a ship before the first column",
+    "valid": false,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 0,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "a missing ship",
+    "valid": false,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "no ships",
+    "valid": false,
+    "ships": []
+  },
+  {
+    "name": "the same ship twice",
+    "valid": false,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      }
+    ]
+  },
+  {
+    "name": "an extra ship",
+    "valid": false,
+    "ships": [
+      {
+        "type": "carrier",
+        "row": 1,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "battleship",
+        "row": 3,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "cruiser",
+        "row": 5,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "submarine",
+        "row": 7,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 9,
+        "column": 1,
+        "direction": "horizontal"
+      },
+      {
+        "type": "destroyer",
+        "row": 10,
+        "column": 9,
+        "direction": "horizontal"
+      }
+    ]
+  }
+]
