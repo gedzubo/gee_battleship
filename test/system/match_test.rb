@@ -181,12 +181,39 @@ class MatchSystemTest < ApplicationSystemTestCase
         cell(first_cell).click
       end
       click_on "Ready"
-      assert_text "Both fleets are ready."
+      assert_selector "h2", text: "Alice's grid"
       assert_ship "Carrier", %w[A1 A2 A3 A4 A5]
       assert_ship "Destroyer", %w[E1 E2]
     end
-    assert_text "Both fleets are ready."
+    assert_selector "h2", text: "Bob's grid"
     assert_equal fleet, ship_cells
+  end
+
+  test "taking turns shooting" do
+    match = Match.start(users(:alice), users(:bob))
+    ships = JSON.parse(file_fixture("fleets.json").read).first["ships"]
+    match.players.each { |player| Player.find(player.id).get_ready(ships) }
+    # Otherwise, who starts is random.
+    Player.where(match:).update_all(shoots_first: false)
+    Player.find_by!(match:, user: users(:alice)).update!(shoots_first: true)
+    visit match_path(match)
+    using_session("bob") { visit match_path(match) }
+
+    assert_text "Your turn."
+    using_session("bob") { assert_text "Waiting for Alice to shoot." }
+    within("[aria-label=\"Bob's grid\"]") { cell("A1").click }
+    assert_selector "[aria-label=\"Bob's grid\"] [aria-label='A1, hit']"
+    assert_text "Waiting for Bob to shoot."
+
+    using_session "bob" do
+      assert_selector "[aria-label='Your grid'] [aria-label='A1, Carrier, hit']"
+      assert_text "Your turn."
+      within("[aria-label=\"Alice's grid\"]") { cell("J10").send_keys(:enter) }
+      assert_selector "[aria-label=\"Alice's grid\"] [aria-label='J10, miss']"
+      assert_text "Waiting for Alice to shoot."
+    end
+    assert_selector "[aria-label='Your grid'] [aria-label='J10, miss']"
+    assert_text "Your turn."
   end
 
   private

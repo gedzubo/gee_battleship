@@ -4,16 +4,19 @@ import { computed, ref, useTemplateRef } from 'vue'
 import FleetPlacement from '~/components/FleetPlacement.vue'
 import GameGrid from '~/components/GameGrid.vue'
 import OnlineStatus from '~/components/OnlineStatus.vue'
-import type { PlacedShip, ShipType } from '~/lib/fleet'
+import ShootingGrids from '~/components/ShootingGrids.vue'
+import type { Cell, PlacedShip, ShipType, Shot } from '~/lib/fleet'
 
-// Rails sends these props from MatchesController. It keeps `opponent`, `result`
-// and `placement` up to date.
+// Rails sends these props from MatchesController. It keeps `opponent`, `result`,
+// `placement` and `shooting` up to date.
 const props = defineProps<{
   id: number
   opponent: { username: string; online: boolean }
   result: 'won' | 'lost' | null
   // `ships` is empty until the player is ready. The opponent's ships are never sent.
   placement: { ready: boolean; opponentReady: boolean; ships: PlacedShip[] }
+  // Null until both fleets are locked.
+  shooting: { yourTurn: boolean; yourShots: Shot[]; opponentShots: Shot[] } | null
   rows: string[]
   columns: number[]
   fleet: ShipType[]
@@ -24,10 +27,20 @@ const dialog = useTemplateRef('dialog')
 const sending = ref(false)
 const error = ref<string | null>(null)
 
+// The cell just shot at. Only Rails knows whether it hit, so nothing more shows until it answers.
+const pending = ref<Cell | null>(null)
+const shotError = ref<string | null>(null)
+
+const canShoot = computed(() => !props.result && !!props.shooting?.yourTurn && !pending.value)
+
 const progress = computed(() => {
   const { ready, opponentReady } = props.placement
   const { username } = props.opponent
-  if (ready && opponentReady) return "Both fleets are ready. Shooting isn't possible yet."
+  if (props.shooting) {
+    return props.shooting.yourTurn
+      ? `Your turn. Choose a cell on ${username}'s grid.`
+      : `Waiting for ${username} to shoot.`
+  }
   if (ready) return `Your fleet is locked. Waiting for ${username} to get ready.`
   if (opponentReady) return `${username} is ready and waiting for you.`
   return 'Place your ships, then press Ready.'
@@ -46,6 +59,23 @@ function getReady(ships: PlacedShip[]) {
       // Kept here, because the next live update would clear the errors that Rails sent.
       onError: (errors) => (error.value = errors.fleet ?? null),
       onFinish: () => (sending.value = false),
+    },
+  )
+}
+
+function shoot({ row, column }: Cell) {
+  if (!canShoot.value) return
+
+  // Set here and not in onStart, so that a double click can't shoot twice.
+  pending.value = { row, column }
+  shotError.value = null
+  router.post(
+    `/matches/${props.id}/shots`,
+    { shot: { row, column } },
+    {
+      preserveScroll: true,
+      onError: (errors) => (shotError.value = errors.shot ?? null),
+      onFinish: () => (pending.value = null),
     },
   )
 }
@@ -78,7 +108,7 @@ function resign() {
     <OnlineStatus :online="opponent.online" />
     <span class="font-bold">{{ opponent.username }}</span>
     <span
-      v-if="!result && placement.opponentReady"
+      v-if="!result && !shooting && placement.opponentReady"
       class="ml-auto flex items-center gap-1 text-sm text-green-700"
     >
       <span class="icon-[lucide--check] size-4" aria-hidden="true"></span>
@@ -99,6 +129,10 @@ function resign() {
     {{ error }}
   </div>
 
+  <div v-if="shotError && !result" class="mt-4 alert alert-error" role="alert">
+    {{ shotError }}
+  </div>
+
   <FleetPlacement
     v-if="!result && !placement.ready"
     :rows="rows"
@@ -107,6 +141,20 @@ function resign() {
     :sending="sending"
     class="mt-6"
     @ready="getReady"
+  />
+  <ShootingGrids
+    v-else-if="shooting"
+    :rows="rows"
+    :columns="columns"
+    :fleet="fleet"
+    :ships="placement.ships"
+    :your-shots="shooting.yourShots"
+    :opponent-shots="shooting.opponentShots"
+    :opponent="opponent.username"
+    :can-shoot="canShoot"
+    :pending="pending"
+    class="mt-6"
+    @shoot="shoot"
   />
   <GameGrid
     v-else

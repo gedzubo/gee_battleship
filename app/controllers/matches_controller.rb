@@ -8,6 +8,8 @@ class MatchesController < InertiaController
       opponent: InertiaRails.live(opponent, :online) { { username: opponent.username, online: opponent.online? } },
       result: InertiaRails.live(player.match, :result) { player.result },
       placement: InertiaRails.live(player.match, :placement) { placement(player) },
+      # Shooting starts when the second fleet is locked, so this listens for that too.
+      shooting: InertiaRails.live(streams: [ [ player.match, :placement ], [ player.match, :shots ] ]) { shooting(player) },
       rows: Grid::ROWS,
       columns: Grid::COLUMNS,
       fleet: Fleet.ship_types
@@ -22,5 +24,21 @@ class MatchesController < InertiaController
         opponentReady: player.opponent.ready?,
         ships: player.ships.as_json(only: %i[ type row column direction ])
       }
+    end
+
+    # Nothing until both fleets are locked. A shot says whether it hit, but never what.
+    def shooting(player)
+      return unless player.ready? && player.opponent.ready?
+
+      {
+        yourTurn: player.match.next_shooter == player,
+        yourShots: results(player),
+        opponentShots: results(player.opponent)
+      }
+    end
+
+    def results(shooter)
+      fleet = Fleet.new(shooter.opponent.ships)
+      shooter.shots.map { |shot| { row: shot.row, column: shot.column, hit: fleet.hit_by?(shot) } }
     end
 end

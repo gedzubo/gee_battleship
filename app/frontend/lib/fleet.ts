@@ -6,6 +6,9 @@ export type Direction = 'horizontal' | 'vertical'
 // Rows and columns count from 1, so B7 is row 2, column 7.
 export type Cell = { row: number; column: number }
 
+// A cell that was shot at. Only Rails knows whether it hit.
+export type Shot = Cell & { hit: boolean }
+
 // A kind of ship, as Rails describes it.
 export type ShipType = { type: string; name: string; size: number }
 

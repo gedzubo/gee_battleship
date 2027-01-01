@@ -17,6 +17,7 @@ Rails.application.routes.draw do
   resources :matches, only: :show do
     resource :fleet, only: :create
     resource :resignation, only: :create
+    resources :shots, only: :create
   end
 
   # Temporary: compares live props with a handwritten channel.

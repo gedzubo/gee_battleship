@@ -19,6 +19,7 @@ function mountMatch(props = {}) {
       opponent: { username: 'Bob', online: true },
       result: null,
       placement: { ready: false, opponentReady: false, ships: [] },
+      shooting: null,
       rows: ['A', 'B'],
       columns: [1, 2],
       fleet: [{ type: 'destroyer', name: 'Destroyer', size: 2 }],
@@ -70,7 +71,6 @@ test.each([
   [false, false, 'Place your ships, then press Ready.'],
   [false, true, 'Bob is ready and waiting for you.'],
   [true, false, 'Your fleet is locked. Waiting for Bob to get ready.'],
-  [true, true, "Both fleets are ready. Shooting isn't possible yet."],
 ])('says who is ready: you %s, opponent %s', (ready, opponentReady, text) => {
   const page = mountMatch({ placement: { ready, opponentReady, ships: [] } })
 
@@ -92,4 +92,51 @@ test('sends the fleet, and shows why it was refused', async () => {
   await page.vm.$nextTick()
   expect(page.get('[role="alert"]').text()).toBe('Not allowed.')
   expect(page.find('[data-test="placed-destroyer"]').exists()).toBe(true)
+})
+
+const locked = { ready: true, opponentReady: true, ships: [] }
+
+test('shoots at a cell, and waits for the answer before shooting again', async () => {
+  const shooting = { yourTurn: true, yourShots: [], opponentShots: [] }
+  const page = mountMatch({ placement: locked, shooting })
+  expect(page.get('[role="status"]').text()).toBe("Your turn. Choose a cell on Bob's grid.")
+
+  const grid = page.get('[aria-label="Bob\'s grid"]')
+  await grid.get('[aria-label="B1"]').trigger('click')
+  await grid.get('[aria-label="A1"]').trigger('click')
+  expect(router.post).toHaveBeenCalledOnce()
+  const [url, data, options] = vi.mocked(router.post).mock.calls[0]!
+  expect(url).toBe('/matches/7/shots')
+  expect(data).toEqual({ shot: { row: 2, column: 1 } })
+
+  options!.onError!({ shot: 'Not allowed.' })
+  options!.onFinish!({} as never)
+  await page.vm.$nextTick()
+  expect(page.get('[role="alert"]').text()).toBe('Not allowed.')
+  await grid.get('[aria-label="A1"]').trigger('click')
+  expect(router.post).toHaveBeenCalledTimes(2)
+})
+
+test.each([
+  ['the opponent has the turn', { yourTurn: false }, null],
+  ['the match is over', { yourTurn: true }, 'won'],
+])('does not shoot when %s', async (_, turn, result) => {
+  const shooting = { yourShots: [], opponentShots: [], ...turn }
+  const page = mountMatch({ placement: locked, shooting, result })
+
+  await page.get('[aria-label="Bob\'s grid"] [aria-label="A1"]').trigger('click')
+  expect(router.post).not.toHaveBeenCalled()
+})
+
+test('shows the shots on both grids', () => {
+  const shooting = {
+    yourTurn: false,
+    yourShots: [{ row: 1, column: 2, hit: true }],
+    opponentShots: [{ row: 2, column: 2, hit: false }],
+  }
+  const page = mountMatch({ placement: locked, shooting })
+
+  expect(page.get('[role="status"]').text()).toBe('Waiting for Bob to shoot.')
+  expect(page.find('[aria-label="Bob\'s grid"] [aria-label="A2, hit"]').exists()).toBe(true)
+  expect(page.find('[aria-label="Your grid"] [aria-label="B2, miss"]').exists()).toBe(true)
 })

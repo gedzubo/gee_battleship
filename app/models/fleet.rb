@@ -16,6 +16,10 @@ class Fleet
     complete? && @ships.all?(&:on_grid?) && !overlapping?
   end
 
+  def hit_by?(shot)
+    @ships.any? { |ship| ship.cells.include?(shot.cell) }
+  end
+
   private
     def complete?
       @ships.map { |ship| ship.type.to_s }.sort == SIZES.keys.map(&:to_s).sort
