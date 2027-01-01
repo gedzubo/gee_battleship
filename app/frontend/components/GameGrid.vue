@@ -23,7 +23,7 @@ const props = withDefaults(
     ships?: PlacedShip[]
     // The type of the ship being moved, which is drawn faintly.
     held?: string
-    // The shots at this grid. Those cells can't be chosen again.
+    // The shots at this grid, in order. The latest is marked. Those cells can't be chosen again.
     shots?: Shot[]
     // Those of the ships that are sunk, which are drawn on top of their hits.
     sunk?: PlacedShip[]
@@ -186,8 +186,11 @@ function position(ship: PlacedShip) {
       <span
         v-for="shot in shots"
         :key="`${shot.row}-${shot.column}`"
-        class="absolute grid size-10 place-items-center"
-        :class="{ 'bg-base-content text-base-100': shot.hit }"
+        class="absolute -mt-px -ml-px grid size-[calc(2.5rem+1px)] place-items-center"
+        :class="[
+          shot.hit ? 'bg-base-content text-base-100' : 'text-base-content',
+          shot === shots.at(-1) && 'motion-safe:animate-arrive',
+        ]"
         :style="{ left: `${(shot.column - 1) * 2.5}rem`, top: `${(shot.row - 1) * 2.5}rem` }"
         :data-test="isSunk(shot) ? 'sunk' : shot.hit ? 'hit' : 'miss'"
       >
@@ -197,6 +200,16 @@ function position(ship: PlacedShip) {
           aria-hidden="true"
         ></span>
         <span v-else-if="!shot.hit" class="size-2 rounded-full bg-base-content"></span>
+        <!-- Corners around the latest shot, like a target sight. -->
+        <svg
+          v-if="shot === shots.at(-1)"
+          viewBox="0 0 41 41"
+          class="absolute inset-0 fill-none stroke-current stroke-3"
+          aria-hidden="true"
+          data-test="latest"
+        >
+          <path d="M4 13V4H13M28 4H37V13M37 28V37H28M13 37H4V28" />
+        </svg>
       </span>
     </div>
   </div>

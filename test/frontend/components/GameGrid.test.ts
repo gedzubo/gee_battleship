@@ -58,12 +58,14 @@ test('moves between cells with the arrow keys, and stops at the edges', async ()
 test('shows hits and misses, and does not let those cells be chosen', async () => {
   const ships: PlacedShip[] = [{ type: 'cruiser', direction: 'horizontal', row: 2, column: 1 }]
   const shots = [
-    { row: 1, column: 1, hit: false },
-    { row: 2, column: 1, hit: true },
+    { row: 1, column: 1, number: 1, hit: false },
+    { row: 2, column: 1, number: 3, hit: true },
   ]
   const grid = mount(GameGrid, { props: { ...props, fleet, ships, shots } })
   expect(grid.findAll('[data-test="miss"]')).toHaveLength(1)
   expect(grid.findAll('[data-test="hit"]')).toHaveLength(1)
+  expect(grid.findAll('[data-test="latest"]')).toHaveLength(1)
+  expect(grid.find('[data-test="hit"] [data-test="latest"]').exists()).toBe(true)
 
   await grid.get('[aria-label="A1, miss"]').trigger('click')
   await grid.get('[aria-label="B1, Cruiser, hit"]').trigger('click')

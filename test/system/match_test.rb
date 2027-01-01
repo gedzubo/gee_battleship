@@ -36,15 +36,15 @@ class MatchSystemTest < ApplicationSystemTestCase
     assert_no_selector "dialog"
     click_on "Resign"
     within("dialog") { click_on "Resign" }
-    assert_text "You resigned. Bob won."
+    assert_text "You resigned."
 
     using_session "bob" do
-      assert_text "Alice resigned. You won."
+      assert_text "Alice resigned."
       click_on "Back to lobby"
       assert_selector "[aria-labelledby=finished-matches] li", text: "Alice"
       assert_button "Invite Alice"
       click_on "View"
-      assert_text "Alice resigned. You won."
+      assert_text "Alice resigned."
     end
   end
 
@@ -158,7 +158,7 @@ class MatchSystemTest < ApplicationSystemTestCase
     assert_button "Ready", disabled: true
     click_on "Place at random"
     click_on "Ready"
-    assert_text "Your fleet is locked. Waiting for Bob to get ready."
+    assert_text "Your fleet is locked. Bob is still placing ships."
     assert_no_text "Your ships"
     fleet = ship_cells
     assert_equal 17, fleet.size
@@ -199,30 +199,33 @@ class MatchSystemTest < ApplicationSystemTestCase
     visit match_path(match)
     using_session("bob") { visit match_path(match) }
 
-    assert_text "Your turn."
-    using_session("bob") { assert_text "Waiting for Alice to shoot." }
+    assert_selector "[data-test=status-shoot]"
+    using_session("bob") { assert_text "Waiting for Alice" }
     within("[aria-label=\"Bob's grid\"]") { cell("A1").click }
     assert_selector "[aria-label=\"Bob's grid\"] [aria-label='A1, hit']"
-    assert_text "Waiting for Bob to shoot."
+    assert_text "Waiting for Bob"
 
     using_session "bob" do
       assert_selector "[aria-label='Your grid'] [aria-label='A1, Carrier, hit']"
-      assert_text "Your turn."
+      assert_text "Alice shot at A1 and hit your Carrier."
+      assert_title "Your turn – Match against Alice"
+      assert_selector "[data-test=status-shoot]"
       within("[aria-label=\"Alice's grid\"]") { cell("J10").send_keys(:enter) }
       assert_selector "[aria-label=\"Alice's grid\"] [aria-label='J10, miss']"
-      assert_text "Waiting for Alice to shoot."
+      assert_text "Waiting for Alice"
     end
     assert_selector "[aria-label='Your grid'] [aria-label='J10, miss']"
-    assert_text "Your turn."
+    assert_selector "[data-test=status-shoot]"
 
     # The Destroyer's first cell is already hit by the time Alice shoots at its last one.
     Player.find_by!(match:, user: users(:alice)).shoot(row: 9, column: 1)
     Player.find_by!(match:, user: users(:bob)).shoot(row: 1, column: 1)
     assert_selector "[aria-label=\"Bob's grid\"] [aria-label='I1, hit']"
-    assert_text "Your turn."
+    assert_selector "[data-test=status-shoot]"
     within("[aria-label=\"Bob's grid\"]") { cell("I2").click }
     assert_selector "[aria-label=\"Bob's grid\"] [aria-label='I1, Destroyer, sunk']"
     assert_text "Ships left: 4 of 5", count: 1
+    assert_text "You shot at I2 and sank the Destroyer."
     using_session("bob") { assert_selector "[aria-label='Your grid'] [aria-label='I2, Destroyer, sunk']" }
 
     # Everything up to the last cell of Bob's fleet, without the browser.
@@ -234,13 +237,13 @@ class MatchSystemTest < ApplicationSystemTestCase
       Player.find(alice.id).shoot(row: cell[0], column: cell[1]) unless index == remaining.size - 1
     end
     last_row, last_column = remaining.last
-    assert_text "Your turn."
+    assert_selector "[data-test=status-shoot]"
     using_session("bob") { assert_no_selector "[aria-label=\"Alice's grid\"] [aria-label*='Carrier']" }
     within("[aria-label=\"Bob's grid\"]") { find("[data-cell='#{last_row}-#{last_column}']").click }
 
-    assert_text "You sank Bob's fleet. You won."
+    assert_text "You sank Bob's fleet."
     using_session "bob" do
-      assert_text "Alice sank your fleet. You lost."
+      assert_text "Alice sank your fleet."
       assert_selector "[aria-label=\"Alice's grid\"] [aria-label='C1, Battleship']"
     end
   end

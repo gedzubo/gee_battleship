@@ -5,21 +5,18 @@ import FleetPlacement from '~/components/FleetPlacement.vue'
 import GameGrid from '~/components/GameGrid.vue'
 import MatchGrids from '~/components/MatchGrids.vue'
 import OnlineStatus from '~/components/OnlineStatus.vue'
+import StatusBanner from '~/components/StatusBanner.vue'
 import type { Cell, PlacedShip, Shooting, ShipType } from '~/lib/fleet'
+import { matchStatus, type Placement, type Result } from '~/lib/match_status'
 
 // Rails sends these props from MatchesController. It keeps `opponent`, `result`,
 // `placement` and `shooting` up to date.
 const props = defineProps<{
   id: number
   opponent: { username: string; online: boolean }
-  result: { won: boolean; endedBy: 'resignation' | 'sunk_fleet' } | null
+  result: Result | null
   // `ships` is empty until the player is ready, and `opponentShips` until the match is over.
-  placement: {
-    ready: boolean
-    opponentReady: boolean
-    ships: PlacedShip[]
-    opponentShips: PlacedShip[]
-  }
+  placement: Placement
   // Null until both fleets are locked.
   shooting: Shooting | null
   rows: string[]
@@ -38,28 +35,12 @@ const shotError = ref<string | null>(null)
 
 const canShoot = computed(() => !props.result && !!props.shooting?.yourTurn && !pending.value)
 
-const outcome = computed(() => {
-  if (!props.result) return null
+const status = computed(() => matchStatus(props))
 
-  const { won, endedBy } = props.result
-  const { username } = props.opponent
-  if (endedBy === 'sunk_fleet') {
-    return won ? `You sank ${username}'s fleet. You won.` : `${username} sank your fleet. You lost.`
-  }
-  return won ? `${username} resigned. You won.` : `You resigned. ${username} won.`
-})
-
-const progress = computed(() => {
-  const { ready, opponentReady } = props.placement
-  const { username } = props.opponent
-  if (props.shooting) {
-    return props.shooting.yourTurn
-      ? `Your turn. Choose a cell on ${username}'s grid.`
-      : `Waiting for ${username} to shoot.`
-  }
-  if (ready) return `Your fleet is locked. Waiting for ${username} to get ready.`
-  if (opponentReady) return `${username} is ready and waiting for you.`
-  return 'Place your ships, then press Ready.'
+// The browser tab shows this too, for players who are looking at another one.
+const title = computed(() => {
+  const match = `Match against ${props.opponent.username}`
+  return status.value.kind === 'shoot' ? `Your turn – ${match}` : match
 })
 
 function getReady(ships: PlacedShip[]) {
@@ -102,7 +83,7 @@ function resign() {
 </script>
 
 <template>
-  <Head :title="`Match against ${opponent.username}`" />
+  <Head :title="title" />
 
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-3xl font-bold">Match against {{ opponent.username }}</h1>
@@ -132,13 +113,9 @@ function resign() {
     </span>
   </section>
 
-  <div role="status">
-    <div v-if="result" class="mt-6 alert">
-      <span>{{ outcome }}</span>
-      <a href="/" class="btn ml-auto btn-primary">Back to lobby</a>
-    </div>
-    <p v-else class="mt-4">{{ progress }}</p>
-  </div>
+  <StatusBanner :status="status" class="mt-6">
+    <a v-if="result" href="/" class="btn" :class="{ 'btn-primary': !result.won }">Back to lobby</a>
+  </StatusBanner>
 
   <div v-if="error && !placement.ready && !result" class="mt-4 alert alert-error" role="alert">
     {{ error }}

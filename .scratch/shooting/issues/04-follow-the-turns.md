@@ -1,6 +1,6 @@
 # Make turns easy to follow
 
-Status: ready-for-agent
+Status: resolved
 Blocked by: 02
 
 ## Why
@@ -15,8 +15,8 @@ The line that says whose turn it is looks like any other text, although it is th
 
 ## Done when
 
-- [ ] The status message stands out from the rest of the page, and "your turn" looks clearly different from "waiting"
-- [ ] The latest shot on each grid is marked
-- [ ] The latest shot is described in words, and screen readers announce it
-- [ ] The browser tab's title says when it is your turn
-- [ ] `bin/ci` passes
+- [x] The status message stands out from the rest of the page, and "your turn" looks clearly different from "waiting"
+- [x] The latest shot on each grid is marked
+- [x] The latest shot is described in words, and screen readers announce it
+- [x] The browser tab's title says when it is your turn
+- [x] `bin/ci` passes

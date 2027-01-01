@@ -4,7 +4,10 @@ import { beforeEach, expect, test, vi } from 'vitest'
 import Show from '~/pages/matches/show.vue'
 
 // These only work inside a running Inertia app.
-vi.mock('@inertiajs/vue3', () => ({ Head: { render: () => null }, router: { post: vi.fn() } }))
+vi.mock('@inertiajs/vue3', () => ({
+  Head: { props: ['title'], template: '<i data-test="title">{{ title }}</i>' },
+  router: { post: vi.fn() },
+}))
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -48,17 +51,21 @@ test('asks before resigning', async () => {
   expect(router.post).toHaveBeenCalledExactlyOnceWith('/matches/7/resignation')
 })
 
-test.each([
-  [{ won: true, endedBy: 'resignation' }, 'Bob resigned. You won.'],
-  [{ won: false, endedBy: 'resignation' }, 'You resigned. Bob won.'],
-  [{ won: true, endedBy: 'sunk_fleet' }, "You sank Bob's fleet. You won."],
-  [{ won: false, endedBy: 'sunk_fleet' }, 'Bob sank your fleet. You lost.'],
-])('shows the result %j', (result, text) => {
-  const page = mountMatch({ result })
+test('shows the result, and the way back to the lobby', () => {
+  const page = mountMatch({ result: { won: true, endedBy: 'resignation' } })
 
-  expect(page.get('[role="status"]').text()).toContain(text)
+  expect(page.get('[role="status"]').text()).toContain('You won!')
   expect(page.find('[data-test="resign"]').exists()).toBe(false)
   expect(page.get('a').attributes('href')).toBe('/')
+})
+
+test("says in the browser tab's title when it is your turn", async () => {
+  const shooting = { ...noShots, yourTurn: true }
+  const page = mountMatch({ placement: locked, shooting })
+  expect(page.get('[data-test="title"]').text()).toBe('Your turn – Match against Bob')
+
+  await page.setProps({ shooting: { ...noShots, yourTurn: false } })
+  expect(page.get('[data-test="title"]').text()).toBe('Match against Bob')
 })
 
 test('has ships to place only while the match is open', async () => {
@@ -70,13 +77,12 @@ test('has ships to place only while the match is open', async () => {
 })
 
 test.each([
-  [false, false, 'Place your ships, then press Ready.'],
-  [false, true, 'Bob is ready and waiting for you.'],
-  [true, false, 'Your fleet is locked. Waiting for Bob to get ready.'],
-])('says who is ready: you %s, opponent %s', (ready, opponentReady, text) => {
+  [false, false],
+  [false, true],
+  [true, false],
+])('has ships to place until you are ready: you %s, opponent %s', (ready, opponentReady) => {
   const page = mountMatch({ placement: { ready, opponentReady, ships: [], opponentShips: [] } })
 
-  expect(page.get('[role="status"]').text()).toBe(text)
   expect(page.get('[aria-label="Opponent"]').text().includes('Ready')).toBe(opponentReady)
   expect(page.text().includes('Your ships')).toBe(!ready)
 })
@@ -103,7 +109,7 @@ const locked = { ready: true, opponentReady: true, ships: ownShips, opponentShip
 test('shoots at a cell, and waits for the answer before shooting again', async () => {
   const shooting = { ...noShots, yourTurn: true }
   const page = mountMatch({ placement: locked, shooting })
-  expect(page.get('[role="status"]').text()).toBe("Your turn. Choose a cell on Bob's grid.")
+  expect(page.find('[data-test="status-shoot"]').exists()).toBe(true)
 
   const grid = page.get('[aria-label="Bob\'s grid"]')
   await grid.get('[aria-label="B1"]').trigger('click')
@@ -136,12 +142,12 @@ test('shows the shots on both grids', () => {
   const shooting = {
     ...noShots,
     yourTurn: false,
-    yourShots: [{ row: 1, column: 2, hit: true }],
-    opponentShots: [{ row: 1, column: 2, hit: false }],
+    yourShots: [{ row: 1, column: 2, number: 2, hit: true }],
+    opponentShots: [{ row: 1, column: 2, number: 2, hit: false }],
   }
   const page = mountMatch({ placement: locked, shooting })
 
-  expect(page.get('[role="status"]').text()).toBe('Waiting for Bob to shoot.')
+  expect(page.find('[data-test="status-wait"]').exists()).toBe(true)
   expect(page.find('[aria-label="Bob\'s grid"] [aria-label="A2, hit"]').exists()).toBe(true)
   expect(page.find('[aria-label="Your grid"] [aria-label="A2, miss"]').exists()).toBe(true)
 })
@@ -151,8 +157,8 @@ test("draws a sunk ship on the opponent's grid, and crosses it off the list", ()
     ...noShots,
     yourTurn: false,
     yourShots: [
-      { row: 1, column: 1, hit: true },
-      { row: 1, column: 2, hit: true },
+      { row: 1, column: 1, number: 1, hit: true },
+      { row: 1, column: 2, number: 2, hit: true },
     ],
     sunkByYou: [{ type: 'destroyer', row: 1, column: 1, direction: 'horizontal' }],
   }

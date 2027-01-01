@@ -18,7 +18,7 @@ class ShotsControllerTest < ActionDispatch::IntegrationTest
     assert_redirected_to match_path(@match)
     follow_redirect!
 
-    result = { row: @ship_cell[0], column: @ship_cell[1], hit: true }
+    result = { number: 1, row: @ship_cell[0], column: @ship_cell[1], hit: true }
     assert_equal({ yourTurn: false, yourShots: [ result ], opponentShots: [], sunkByYou: [], sunkByOpponent: [] }, shooting)
     assert_equal @first.ships.as_json(only: %i[ type row column direction ]), inertia.props[:placement].to_h.deep_stringify_keys["ships"]
     # Only the player's own five ships have a direction.

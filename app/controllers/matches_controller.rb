@@ -52,7 +52,7 @@ class MatchesController < InertiaController
 
     def results(shooter)
       fleet = Fleet.new(shooter.opponent.ships)
-      shooter.shots.map { |shot| { row: shot.row, column: shot.column, hit: fleet.hit_by?(shot) } }
+      shooter.shots.map { |shot| { number: shot.number, row: shot.row, column: shot.column, hit: fleet.hit_by?(shot) } }
     end
 
     def sunk_ships(shooter)
