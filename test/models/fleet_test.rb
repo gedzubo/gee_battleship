@@ -21,4 +21,14 @@ class FleetTest < ActiveSupport::TestCase
       assert_not Fleet.new(fleet.map { |ship| Ship.new(ship) }).valid?, change.inspect
     end
   end
+
+  test "a ship is sunk once all of its cells are hit, also beside another ship" do
+    cruiser = Ship.new(type: "cruiser", row: 2, column: 2, direction: "horizontal")
+    destroyer = Ship.new(type: "destroyer", row: 2, column: 5, direction: "vertical")
+    fleet = Fleet.new([ cruiser, destroyer ])
+    shots = [ [ 2, 3 ], [ 2, 4 ], [ 2, 5 ], [ 1, 1 ] ].map { |row, column| Shot.new(row:, column:) }
+
+    assert_empty fleet.sunk_by(shots)
+    assert_equal [ cruiser ], fleet.sunk_by([ *shots, Shot.new(row: 2, column: 2) ])
+  end
 end

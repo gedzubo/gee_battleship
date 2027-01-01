@@ -20,6 +20,12 @@ class Fleet
     @ships.any? { |ship| ship.cells.include?(shot.cell) }
   end
 
+  # The ships whose every cell was hit.
+  def sunk_by(shots)
+    cells = shots.map(&:cell)
+    @ships.select { |ship| (ship.cells - cells).empty? }
+  end
+
   private
     def complete?
       @ships.map { |ship| ship.type.to_s }.sort == SIZES.keys.map(&:to_s).sort

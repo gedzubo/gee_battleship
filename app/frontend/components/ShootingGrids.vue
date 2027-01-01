@@ -2,6 +2,7 @@
 // Both grids, once the fleets are locked: the opponent's, to shoot at, and the player's own.
 import { computed, ref } from 'vue'
 import GameGrid from '~/components/GameGrid.vue'
+import ShipsLeft from '~/components/ShipsLeft.vue'
 import { sameCell, type Cell, type PlacedShip, type ShipType, type Shot } from '~/lib/fleet'
 
 const props = defineProps<{
@@ -11,6 +12,9 @@ const props = defineProps<{
   ships: PlacedShip[]
   yourShots: Shot[]
   opponentShots: Shot[]
+  // The opponent's ships are only known once they are sunk.
+  sunkByYou: PlacedShip[]
+  sunkByOpponent: PlacedShip[]
   opponent: string
   canShoot: boolean
   // The cell just shot at, until Rails answers.
@@ -36,6 +40,9 @@ const selected = computed(() => {
       <GameGrid
         :rows="rows"
         :columns="columns"
+        :fleet="fleet"
+        :ships="sunkByYou"
+        :sunk="sunkByYou"
         :shots="yourShots"
         :selected="selected"
         :readonly="!canShoot"
@@ -45,6 +52,7 @@ const selected = computed(() => {
         @point="pointedAt = $event"
         @choose="emit('shoot', $event)"
       />
+      <ShipsLeft :fleet="fleet" :sunk="sunkByYou" class="mt-3" />
     </section>
 
     <section>
@@ -55,10 +63,12 @@ const selected = computed(() => {
         :fleet="fleet"
         :ships="ships"
         :shots="opponentShots"
+        :sunk="sunkByOpponent"
         label="Your grid"
         readonly
         class="mt-2"
       />
+      <ShipsLeft :fleet="fleet" :sunk="sunkByOpponent" class="mt-3" />
     </section>
   </div>
 </template>

@@ -16,7 +16,13 @@ const props = defineProps<{
   // `ships` is empty until the player is ready. The opponent's ships are never sent.
   placement: { ready: boolean; opponentReady: boolean; ships: PlacedShip[] }
   // Null until both fleets are locked.
-  shooting: { yourTurn: boolean; yourShots: Shot[]; opponentShots: Shot[] } | null
+  shooting: {
+    yourTurn: boolean
+    yourShots: Shot[]
+    opponentShots: Shot[]
+    sunkByYou: PlacedShip[]
+    sunkByOpponent: PlacedShip[]
+  } | null
   rows: string[]
   columns: number[]
   fleet: ShipType[]
@@ -150,6 +156,8 @@ function resign() {
     :ships="placement.ships"
     :your-shots="shooting.yourShots"
     :opponent-shots="shooting.opponentShots"
+    :sunk-by-you="shooting.sunkByYou"
+    :sunk-by-opponent="shooting.sunkByOpponent"
     :opponent="opponent.username"
     :can-shoot="canShoot"
     :pending="pending"

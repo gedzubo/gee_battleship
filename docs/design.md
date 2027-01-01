@@ -49,6 +49,7 @@ Show results by shape, not colour, so they work in black and white and for colou
 | Selected | Thick black border |
 | Miss | Small dot |
 | Hit | Black cell with a white cross |
+| Sunk | Black cells with the ship drawn on top, without crosses |
 | Your own ship | Grey |
 
 ## Ships

@@ -19,14 +19,37 @@ class ShotsControllerTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     result = { row: @ship_cell[0], column: @ship_cell[1], hit: true }
-    assert_equal({ yourTurn: false, yourShots: [ result ], opponentShots: [] }, shooting)
+    assert_equal({ yourTurn: false, yourShots: [ result ], opponentShots: [], sunkByYou: [], sunkByOpponent: [] }, shooting)
     assert_equal @first.ships.as_json(only: %i[ type row column direction ]), inertia.props[:placement].to_h.deep_stringify_keys["ships"]
     # Only the player's own five ships have a direction.
     assert_equal 5, inertia.props.to_json.scan(/"(?:horizontal|vertical)"/).size
 
     sign_in_as @second.user
     get match_path(@match)
-    assert_equal({ yourTurn: true, yourShots: [], opponentShots: [ result ] }, shooting)
+    assert_equal({ yourTurn: true, yourShots: [], opponentShots: [ result ], sunkByYou: [], sunkByOpponent: [] }, shooting)
+  end
+
+  test "names a ship and shows its position only once it is sunk" do
+    destroyer = @second.ships.find_by!(type: "destroyer")
+    sign_in_as @first.user
+
+    shoot(*destroyer.cells.first)
+    get match_path(@match)
+    assert_empty shooting[:sunkByYou]
+
+    Player.find(@second.id).shoot(row: 1, column: 1)
+    shoot(*destroyer.cells.last)
+    get match_path(@match)
+    position = destroyer.as_json(only: %i[ type row column direction ]).symbolize_keys
+    assert_equal [ position ], shooting[:sunkByYou]
+    assert_empty shooting[:sunkByOpponent]
+    # The player's own five ships, and the sunk one.
+    assert_equal 6, inertia.props.to_json.scan(/"(?:horizontal|vertical)"/).size
+
+    sign_in_as @second.user
+    get match_path(@match)
+    assert_equal [ position ], shooting[:sunkByOpponent]
+    assert_empty shooting[:sunkByYou]
   end
 
   test "shows a miss" do

@@ -94,10 +94,11 @@ test('sends the fleet, and shows why it was refused', async () => {
   expect(page.find('[data-test="placed-destroyer"]').exists()).toBe(true)
 })
 
+const noShots = { yourShots: [], opponentShots: [], sunkByYou: [], sunkByOpponent: [] }
 const locked = { ready: true, opponentReady: true, ships: [] }
 
 test('shoots at a cell, and waits for the answer before shooting again', async () => {
-  const shooting = { yourTurn: true, yourShots: [], opponentShots: [] }
+  const shooting = { ...noShots, yourTurn: true }
   const page = mountMatch({ placement: locked, shooting })
   expect(page.get('[role="status"]').text()).toBe("Your turn. Choose a cell on Bob's grid.")
 
@@ -121,7 +122,7 @@ test.each([
   ['the opponent has the turn', { yourTurn: false }, null],
   ['the match is over', { yourTurn: true }, 'won'],
 ])('does not shoot when %s', async (_, turn, result) => {
-  const shooting = { yourShots: [], opponentShots: [], ...turn }
+  const shooting = { ...noShots, ...turn }
   const page = mountMatch({ placement: locked, shooting, result })
 
   await page.get('[aria-label="Bob\'s grid"] [aria-label="A1"]').trigger('click')
@@ -130,6 +131,7 @@ test.each([
 
 test('shows the shots on both grids', () => {
   const shooting = {
+    ...noShots,
     yourTurn: false,
     yourShots: [{ row: 1, column: 2, hit: true }],
     opponentShots: [{ row: 2, column: 2, hit: false }],
@@ -139,4 +141,24 @@ test('shows the shots on both grids', () => {
   expect(page.get('[role="status"]').text()).toBe('Waiting for Bob to shoot.')
   expect(page.find('[aria-label="Bob\'s grid"] [aria-label="A2, hit"]').exists()).toBe(true)
   expect(page.find('[aria-label="Your grid"] [aria-label="B2, miss"]').exists()).toBe(true)
+})
+
+test("draws a sunk ship on the opponent's grid, and crosses it off the list", () => {
+  const shooting = {
+    ...noShots,
+    yourTurn: false,
+    yourShots: [
+      { row: 1, column: 1, hit: true },
+      { row: 1, column: 2, hit: true },
+    ],
+    sunkByYou: [{ type: 'destroyer', row: 1, column: 1, direction: 'horizontal' }],
+  }
+  const page = mountMatch({ placement: locked, shooting })
+
+  const grid = page.get('[aria-label="Bob\'s grid"]')
+  expect(grid.find('[data-test="placed-destroyer"]').exists()).toBe(true)
+  expect(grid.find('[aria-label="A2, Destroyer, sunk"]').exists()).toBe(true)
+  const lists = page.findAll('[data-test="left-destroyer"]')
+  expect(lists.map((ship) => ship.text())).toEqual(['Destroyer (2), sunk', 'Destroyer (2)'])
+  expect(page.text()).toContain('Ships left: 0 of 1')
 })

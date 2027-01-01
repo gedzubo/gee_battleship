@@ -214,6 +214,16 @@ class MatchSystemTest < ApplicationSystemTestCase
     end
     assert_selector "[aria-label='Your grid'] [aria-label='J10, miss']"
     assert_text "Your turn."
+
+    # The Destroyer's first cell is already hit by the time Alice shoots at its last one.
+    Player.find_by!(match:, user: users(:alice)).shoot(row: 9, column: 1)
+    Player.find_by!(match:, user: users(:bob)).shoot(row: 1, column: 1)
+    assert_selector "[aria-label=\"Bob's grid\"] [aria-label='I1, hit']"
+    assert_text "Your turn."
+    within("[aria-label=\"Bob's grid\"]") { cell("I2").click }
+    assert_selector "[aria-label=\"Bob's grid\"] [aria-label='I1, Destroyer, sunk']"
+    assert_text "Ships left: 4 of 5", count: 1
+    using_session("bob") { assert_selector "[aria-label='Your grid'] [aria-label='I2, Destroyer, sunk']" }
   end
 
   private

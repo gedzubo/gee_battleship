@@ -25,6 +25,8 @@ const props = withDefaults(
     held?: string
     // The shots at this grid. Those cells can't be chosen again.
     shots?: Shot[]
+    // Those of the ships that are sunk, which are drawn on top of their hits.
+    sunk?: PlacedShip[]
     // The cell with a thick border.
     selected?: Cell | null
     // Whether clicking a cell does nothing.
@@ -36,6 +38,7 @@ const props = withDefaults(
     ships: () => [],
     held: undefined,
     shots: () => [],
+    sunk: () => [],
     selected: null,
     label: 'Grid',
   },
@@ -90,13 +93,16 @@ function describe(cell: Cell) {
   const name = `${props.rows[cell.row - 1]}${props.columns[cell.column - 1]}`
   const ship = shipAt(cell, props.ships, props.fleet)
   const shot = shotAt(cell)
-  return [name, ship && typeOf(ship).name, shot && (shot.hit ? 'hit' : 'miss')]
-    .filter(Boolean)
-    .join(', ')
+  const result = shot && (isSunk(cell) ? 'sunk' : shot.hit ? 'hit' : 'miss')
+  return [name, ship && typeOf(ship).name, result].filter(Boolean).join(', ')
 }
 
 function shotAt(cell: Cell) {
   return props.shots.find((shot) => sameCell(shot, cell))
+}
+
+function isSunk(cell: Cell) {
+  return !!shipAt(cell, props.sunk, props.fleet)
 }
 
 function isInert(cell: Cell) {
@@ -165,28 +171,32 @@ function position(ship: PlacedShip) {
       </template>
     </template>
 
-    <div class="pointer-events-none absolute top-10 left-10">
+    <div class="pointer-events-none absolute top-10 left-10 isolate">
       <ShipDrawing
         v-for="ship in ships"
         :key="ship.type"
         :ship="typeOf(ship)"
         :direction="ship.direction"
         class="absolute"
-        :class="{ 'opacity-40': held === ship.type }"
+        :class="{ 'opacity-40': held === ship.type, 'z-10': isSunk(ship) }"
         :style="position(ship)"
         :data-test="`placed-${ship.type}`"
       />
-      <!-- After the ships, so that hits are drawn on top of them. -->
+      <!-- After the ships, so that hits are drawn on top, except on sunk ships. -->
       <span
         v-for="shot in shots"
         :key="`${shot.row}-${shot.column}`"
         class="absolute grid size-10 place-items-center"
         :class="{ 'bg-base-content text-base-100': shot.hit }"
         :style="{ left: `${(shot.column - 1) * 2.5}rem`, top: `${(shot.row - 1) * 2.5}rem` }"
-        :data-test="shot.hit ? 'hit' : 'miss'"
+        :data-test="isSunk(shot) ? 'sunk' : shot.hit ? 'hit' : 'miss'"
       >
-        <span v-if="shot.hit" class="icon-[lucide--x] size-7" aria-hidden="true"></span>
-        <span v-else class="size-2 rounded-full bg-base-content"></span>
+        <span
+          v-if="shot.hit && !isSunk(shot)"
+          class="icon-[lucide--x] size-7"
+          aria-hidden="true"
+        ></span>
+        <span v-else-if="!shot.hit" class="size-2 rounded-full bg-base-content"></span>
       </span>
     </div>
   </div>
