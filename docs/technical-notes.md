@@ -82,6 +82,24 @@ Both are tested with `test/fixtures/files/fleets.json`, so a test fails if they 
 
 ## Keeping fleets secret
 
-The page gets only its own player's ships. The opponent's page learns that they are ready, and nothing more. When a player gets ready, the live update says only that something changed, and each browser then asks Rails for its own version.
+While a match is open, the page gets its own player's ships and the opponent's sunk ones. Before shooting starts, the opponent's page learns that a player is ready, and nothing more. Once the match is over, both pages get both fleets. When a player gets ready, the live update says only that something changed, and each browser then asks Rails for its own version.
 
 A locked fleet never changes. The ships and the time are saved together while the match is locked, so a second attempt or a resignation at the same moment can't leave half a fleet.
+
+## Turns and results are worked out, not saved
+
+The database has only the facts: who shoots first, and each shot's number, shooter and cell. Whose turn it is, whether a shot hit and which ships are sunk all follow from those and the ships, so they can't disagree. The rules are in `app/models/match.rb` and `app/models/fleet.rb`. With at most 200 shots in a match, working them out each time costs little.
+
+The result is the exception. Who won and how the match ended are saved with the last shot, because a resignation can't be worked out from the shots, and the lobby needs the result of every match.
+
+A shot is checked and saved while the match is locked. Unique indexes on the shot's number and on the shooter's cell would still refuse a duplicate if the lock were ever missed.
+
+## The browser can't guess a shot's result
+
+Inertia can show the expected result of a request before Rails answers. That doesn't work for shots, because the browser doesn't know where the opponent's ships are. The page only marks the chosen cell and blocks further shots until the answer arrives.
+
+## Live props that belong together
+
+Inertia refreshes each live prop at most once a second by default. That suits data that changes constantly, but on the match page it could show the result up to a second before the shot that caused it. The match's props therefore have no such limit, and turns already keep the updates few.
+
+The last shot sends one signal, for the result. The shots and the fleets listen to it too, so the page fetches all of them together.

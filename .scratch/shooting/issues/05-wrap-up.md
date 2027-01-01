@@ -9,9 +9,9 @@ Shows that the parts work together, and keeps the public docs accurate.
 
 ## Done when
 
-- [ ] A browser test with two sessions plays from locked fleets to a sunk fleet
+- [x] A browser test with two sessions plays from locked fleets to a sunk fleet
 - [ ] The defaults in the spec have been tried, and the spec records what changed
-- [ ] The README and the V1 roadmap say that shooting works
-- [ ] The roadmap's rule about unsunk ships says that they are revealed after the match
-- [ ] `docs/technical-notes.md` explains how turns and results are worked out, and what each player is sent
-- [ ] `bin/ci` passes
+- [x] The README and the V1 roadmap say that shooting works
+- [x] The roadmap's rule about unsunk ships says that they are revealed after the match
+- [x] `docs/technical-notes.md` explains how turns and results are worked out, and what each player is sent
+- [x] `bin/ci` passes

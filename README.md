@@ -6,9 +6,9 @@ A two-player game of Battleship for the browser, built with Rails and Vue.
 
 Two people on separate devices place their ships and take turns shooting until one fleet is sunk. They can chat while they play.
 
-**Status:** early development. You can invite someone, start a match and place your ships, but you can't shoot yet. Shooting comes next.
+**Status:** early development. You can play a whole match, from inviting someone to sinking their fleet. Chat comes next.
 
-![A player's grid with ships on it, beside the list of ships](docs/images/placement.png)
+![The opponent's grid with hits, misses and a sunk ship, under a banner that says "Your turn"](docs/images/shooting.png)
 
 ## Features
 
@@ -19,11 +19,11 @@ Two people on separate devices place their ships and take turns shooting until o
 - Invitations that you can accept, decline or cancel
 - Matches between two players. You can resign, and see your finished matches.
 - Placing ships by dragging, by clicking, with the keyboard or at random, then locking them when you're ready
+- Taking turns to shoot, with hits, misses and sunk ships shown live. Both fleets are revealed at the end.
 - A demo of messages appearing live in another browser window
 
 **Planned for version 1**
 
-- Taking turns to shoot, with hits, misses and sunk ships shown live
 - Chat during the match
 
 Later versions may add a computer opponent, replays, rankings and a mobile version. See the [roadmap](#roadmap).
