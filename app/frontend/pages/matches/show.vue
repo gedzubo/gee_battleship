@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import FleetPlacement from '~/components/FleetPlacement.vue'
 import GameGrid from '~/components/GameGrid.vue'
 import MatchGrids from '~/components/MatchGrids.vue'
@@ -32,6 +32,14 @@ const error = ref<string | null>(null)
 // The cell just shot at. Only Rails knows whether it hit, so nothing more shows until it answers.
 const pending = ref<Cell | null>(null)
 const shotError = ref<string | null>(null)
+
+// By then, another tab has shot and the opponent has answered, so the message is out of date.
+watch(
+  () => props.shooting?.yourTurn,
+  (yourTurn) => {
+    if (yourTurn) shotError.value = null
+  },
+)
 
 const canShoot = computed(() => !props.result && !!props.shooting?.yourTurn && !pending.value)
 

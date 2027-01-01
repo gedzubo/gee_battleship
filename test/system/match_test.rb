@@ -190,12 +190,7 @@ class MatchSystemTest < ApplicationSystemTestCase
   end
 
   test "taking turns shooting" do
-    match = Match.start(users(:alice), users(:bob))
-    ships = JSON.parse(file_fixture("fleets.json").read).first["ships"]
-    match.players.each { |player| Player.find(player.id).get_ready(ships) }
-    # Otherwise, who starts is random.
-    Player.where(match:).update_all(shoots_first: false)
-    Player.find_by!(match:, user: users(:alice)).update!(shoots_first: true)
+    match, = start_shooting(first: :alice)
     visit match_path(match)
     using_session("bob") { visit match_path(match) }
 
@@ -248,7 +243,47 @@ class MatchSystemTest < ApplicationSystemTestCase
     end
   end
 
+  test "the tab's title says when it is your turn, also while another tab is open" do
+    match, _, bob = start_shooting(first: :bob)
+    visit match_path(match)
+    assert_text "Bob shoots first."
+    # A new page refreshes once after it connects. Let that finish, or it would fetch the shot as well.
+    sleep 1
+    execute_script(<<~JS)
+      Object.defineProperty(document, "hidden", { get: () => true })
+      Object.defineProperty(document, "visibilityState", { get: () => "hidden" })
+      document.dispatchEvent(new Event("visibilitychange"))
+    JS
+    bob.shoot(row: 10, column: 10)
+
+    assert_title "Your turn – Match against Bob"
+  end
+
+  test "the banner never covers the cell that the keyboard moves to" do
+    match, = start_shooting(first: :alice)
+    visit match_path(match)
+    execute_script("document.body.style.height = '4000px'")
+    within "[aria-label=\"Bob's grid\"]" do
+      execute_script("window.scrollTo(0, document.querySelector('[data-cell=\"3-1\"]').getBoundingClientRect().top + scrollY - 92)")
+      cell("C1").send_keys(:up)
+    end
+    banner, focused = evaluate_script("[document.querySelector('[role=status]').getBoundingClientRect().bottom, document.activeElement.getBoundingClientRect().top]")
+
+    assert_equal "B1", evaluate_script("document.activeElement.ariaLabel")
+    assert_operator focused, :>=, banner
+  end
+
   private
+    def start_shooting(first:)
+      match = Match.start(users(:alice), users(:bob))
+      ships = JSON.parse(file_fixture("fleets.json").read).first["ships"]
+      match.players.each { |player| Player.find(player.id).get_ready(ships) }
+      # Otherwise, who starts is random.
+      Player.where(match:).update_all(shoots_first: false)
+      Player.find_by!(match:, user: users(first)).update!(shoots_first: true)
+      [ match, *%i[ alice bob ].map { |name| Player.find_by!(match:, user: users(name)) } ]
+    end
+
     def place_carrier_at_b2
       visit match_path(Match.start(users(:alice), users(:bob)))
       click_on "Carrier"

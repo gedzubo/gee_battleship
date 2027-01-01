@@ -152,6 +152,8 @@ function position(ship: PlacedShip) {
           type="button"
           class="-mt-px -ml-px size-[calc(2.5rem+1px)] *:pointer-events-none border border-base-content/30 outline-base-content focus-visible:z-10 focus-visible:outline-2"
           :class="[
+            // Keeps a cell that gets the focus out from under the status banner.
+            'scroll-mt-28',
             isInert(cell) ? 'cursor-default' : 'cursor-pointer hover:bg-base-200',
             selected && sameCell(cell, selected) && 'z-10 outline-3',
             // Otherwise, a finger on a ship would scroll the page instead of dragging.

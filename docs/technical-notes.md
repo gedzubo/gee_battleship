@@ -102,4 +102,6 @@ Inertia can show the expected result of a request before Rails answers. That doe
 
 Inertia refreshes each live prop at most once a second by default. That suits data that changes constantly, but on the match page it could show the result up to a second before the shot that caused it. The match's props therefore have no such limit, and turns already keep the updates few.
 
+Inertia also stops refreshing in a browser tab that is out of sight. That is turned off too, so that the tab's title can say "Your turn".
+
 The last shot sends one signal, for the result. The shots and the fleets listen to it too, so the page fetches all of them together.

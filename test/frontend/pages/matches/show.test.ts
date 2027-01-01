@@ -183,3 +183,19 @@ test('reveals a fleet that was locked before the match ended during placement', 
   expect(grid.find('[data-test="placed-destroyer"]').exists()).toBe(true)
   expect(page.find('[aria-label="Your grid"]').exists()).toBe(false)
 })
+
+test('drops the message about a refused shot once it is your turn again', async () => {
+  const page = mountMatch({ placement: locked, shooting: { ...noShots, yourTurn: true } })
+  await page.get('[aria-label="Bob\'s grid"] [aria-label="A1"]').trigger('click')
+  const options = vi.mocked(router.post).mock.calls[0]![2]!
+
+  // Another tab had already used the turn.
+  await page.setProps({ shooting: { ...noShots, yourTurn: false } })
+  options.onError!({ shot: 'Not your turn.' })
+  options.onFinish!({} as never)
+  await page.vm.$nextTick()
+  expect(page.find('[role="alert"]').exists()).toBe(true)
+
+  await page.setProps({ shooting: { ...noShots, yourTurn: true } })
+  expect(page.find('[role="alert"]').exists()).toBe(false)
+})
