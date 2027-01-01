@@ -16,6 +16,20 @@ class Fleet
     complete? && @ships.all?(&:on_grid?) && !overlapping?
   end
 
+  def hit_by?(shot)
+    @ships.any? { |ship| ship.cells.include?(shot.cell) }
+  end
+
+  # The ships whose every cell was hit.
+  def sunk_by(shots)
+    cells = shots.map(&:cell)
+    @ships.select { |ship| (ship.cells - cells).empty? }
+  end
+
+  def sunk?(shots)
+    sunk_by(shots).size == @ships.size
+  end
+
   private
     def complete?
       @ships.map { |ship| ship.type.to_s }.sort == SIZES.keys.map(&:to_s).sort

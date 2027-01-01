@@ -1,19 +1,24 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3'
-import { computed, ref, useTemplateRef } from 'vue'
+import { computed, ref, useTemplateRef, watch } from 'vue'
 import FleetPlacement from '~/components/FleetPlacement.vue'
 import GameGrid from '~/components/GameGrid.vue'
+import MatchGrids from '~/components/MatchGrids.vue'
 import OnlineStatus from '~/components/OnlineStatus.vue'
-import type { PlacedShip, ShipType } from '~/lib/fleet'
+import StatusBanner from '~/components/StatusBanner.vue'
+import type { Cell, PlacedShip, Shooting, ShipType } from '~/lib/fleet'
+import { matchStatus, type Placement, type Result } from '~/lib/match_status'
 
-// Rails sends these props from MatchesController. It keeps `opponent`, `result`
-// and `placement` up to date.
+// Rails sends these props from MatchesController. It keeps `opponent`, `result`,
+// `placement` and `shooting` up to date.
 const props = defineProps<{
   id: number
   opponent: { username: string; online: boolean }
-  result: 'won' | 'lost' | null
-  // `ships` is empty until the player is ready. The opponent's ships are never sent.
-  placement: { ready: boolean; opponentReady: boolean; ships: PlacedShip[] }
+  result: Result | null
+  // `ships` is empty until the player is ready, and `opponentShips` until the match is over.
+  placement: Placement
+  // Null until both fleets are locked.
+  shooting: Shooting | null
   rows: string[]
   columns: number[]
   fleet: ShipType[]
@@ -24,13 +29,26 @@ const dialog = useTemplateRef('dialog')
 const sending = ref(false)
 const error = ref<string | null>(null)
 
-const progress = computed(() => {
-  const { ready, opponentReady } = props.placement
-  const { username } = props.opponent
-  if (ready && opponentReady) return "Both fleets are ready. Shooting isn't possible yet."
-  if (ready) return `Your fleet is locked. Waiting for ${username} to get ready.`
-  if (opponentReady) return `${username} is ready and waiting for you.`
-  return 'Place your ships, then press Ready.'
+// The cell just shot at. Only Rails knows whether it hit, so nothing more shows until it answers.
+const pending = ref<Cell | null>(null)
+const shotError = ref<string | null>(null)
+
+// By then, another tab has shot and the opponent has answered, so the message is out of date.
+watch(
+  () => props.shooting?.yourTurn,
+  (yourTurn) => {
+    if (yourTurn) shotError.value = null
+  },
+)
+
+const canShoot = computed(() => !props.result && !!props.shooting?.yourTurn && !pending.value)
+
+const status = computed(() => matchStatus(props))
+
+// The browser tab shows this too, for players who are looking at another one.
+const title = computed(() => {
+  const match = `Match against ${props.opponent.username}`
+  return status.value.kind === 'shoot' ? `Your turn – ${match}` : match
 })
 
 function getReady(ships: PlacedShip[]) {
@@ -50,13 +68,30 @@ function getReady(ships: PlacedShip[]) {
   )
 }
 
+function shoot({ row, column }: Cell) {
+  if (!canShoot.value) return
+
+  // Set here and not in onStart, so that a double click can't shoot twice.
+  pending.value = { row, column }
+  shotError.value = null
+  router.post(
+    `/matches/${props.id}/shots`,
+    { shot: { row, column } },
+    {
+      preserveScroll: true,
+      onError: (errors) => (shotError.value = errors.shot ?? null),
+      onFinish: () => (pending.value = null),
+    },
+  )
+}
+
 function resign() {
   router.post(`/matches/${props.id}/resignation`)
 }
 </script>
 
 <template>
-  <Head :title="`Match against ${opponent.username}`" />
+  <Head :title="title" />
 
   <div class="flex items-center justify-between gap-4">
     <h1 class="text-3xl font-bold">Match against {{ opponent.username }}</h1>
@@ -78,7 +113,7 @@ function resign() {
     <OnlineStatus :online="opponent.online" />
     <span class="font-bold">{{ opponent.username }}</span>
     <span
-      v-if="!result && placement.opponentReady"
+      v-if="!result && !shooting && placement.opponentReady"
       class="ml-auto flex items-center gap-1 text-sm text-green-700"
     >
       <span class="icon-[lucide--check] size-4" aria-hidden="true"></span>
@@ -86,17 +121,16 @@ function resign() {
     </span>
   </section>
 
-  <div role="status">
-    <div v-if="result" class="mt-6 alert">
-      <span v-if="result === 'won'">{{ opponent.username }} resigned. You won.</span>
-      <span v-else>You resigned. {{ opponent.username }} won.</span>
-      <a href="/" class="btn ml-auto btn-primary">Back to lobby</a>
-    </div>
-    <p v-else class="mt-4">{{ progress }}</p>
-  </div>
+  <StatusBanner :status="status" class="mt-6">
+    <a v-if="result" href="/" class="btn" :class="{ 'btn-primary': !result.won }">Back to lobby</a>
+  </StatusBanner>
 
   <div v-if="error && !placement.ready && !result" class="mt-4 alert alert-error" role="alert">
     {{ error }}
+  </div>
+
+  <div v-if="shotError && !result" class="mt-4 alert alert-error" role="alert">
+    {{ shotError }}
   </div>
 
   <FleetPlacement
@@ -107,6 +141,21 @@ function resign() {
     :sending="sending"
     class="mt-6"
     @ready="getReady"
+  />
+  <MatchGrids
+    v-else-if="shooting || result"
+    :rows="rows"
+    :columns="columns"
+    :fleet="fleet"
+    :ships="placement.ships"
+    :opponent-ships="placement.opponentShips"
+    :shooting="shooting"
+    :opponent="opponent.username"
+    :can-shoot="canShoot"
+    :pending="pending"
+    :is-over="!!result"
+    class="mt-6"
+    @shoot="shoot"
   />
   <GameGrid
     v-else

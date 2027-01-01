@@ -9,6 +9,7 @@ startHeartbeat(consumer)
 createInertiaApp({
   pages: '../pages',
   title: (title) => (title ? `${title} - Gee Battleship` : 'Gee Battleship'),
-  // Lets live props hear from Rails when their data changes.
-  live: actionCable({ consumer }),
+  // Lets live props hear from Rails when their data changes. They also update in a tab that is out
+  // of sight, because its title says when it is your turn.
+  live: actionCable({ consumer, pauseWhenHidden: false }),
 })

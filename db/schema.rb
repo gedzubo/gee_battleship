@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
+ActiveRecord::Schema[8.1].define(version: 2027_01_01_110000) do
   create_table "invitations", force: :cascade do |t|
     t.integer "inviter_id", null: false
     t.integer "invitee_id", null: false
@@ -31,6 +31,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.datetime "finished_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "ended_by"
   end
 
   create_table "players", force: :cascade do |t|
@@ -40,7 +41,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.datetime "ready_at"
+    t.boolean "shoots_first", default: false, null: false
     t.index ["match_id", "user_id"], name: "index_players_on_match_id_and_user_id", unique: true
+    t.index ["match_id"], name: "index_players_on_one_first_shooter_per_match", unique: true, where: "shoots_first"
     t.index ["user_id"], name: "index_players_on_one_open_match_per_user", unique: true, where: "result IS NULL"
     t.index ["user_id"], name: "index_players_on_user_id"
   end
@@ -68,6 +71,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
     t.check_constraint "type IN ('carrier', 'battleship', 'cruiser', 'submarine', 'destroyer')", name: "ships_type"
   end
 
+  create_table "shots", force: :cascade do |t|
+    t.integer "match_id", null: false
+    t.integer "player_id", null: false
+    t.integer "number", null: false
+    t.integer "row", null: false
+    t.integer "column", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["match_id", "number"], name: "index_shots_on_match_id_and_number", unique: true
+    t.index ["player_id", "row", "column"], name: "index_shots_on_player_id_and_row_and_column", unique: true
+    t.check_constraint "\"row\" BETWEEN 1 AND 10 AND \"column\" BETWEEN 1 AND 10", name: "shots_position"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "username", null: false, collation: "NOCASE"
     t.string "password_digest", null: false
@@ -83,4 +99,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_31_120000) do
   add_foreign_key "players", "users"
   add_foreign_key "sessions", "users"
   add_foreign_key "ships", "players"
+  add_foreign_key "shots", "matches"
+  add_foreign_key "shots", "players"
 end

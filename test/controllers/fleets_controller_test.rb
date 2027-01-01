@@ -18,13 +18,17 @@ class FleetsControllerTest < ActionDispatch::IntegrationTest
     assert_equal @ships, placement[:ships].map(&:stringify_keys)
   end
 
-  test "never sends the opponent's ships" do
+  test "sends the opponent's ships only once the match is over" do
     post match_fleet_path(@match), params: { ships: @ships }, as: :json
 
     sign_in_as @bob
     get match_path(@match)
-    assert_equal({ ready: false, opponentReady: true, ships: [] }, placement)
+    assert_equal({ ready: false, opponentReady: true, ships: [], opponentShips: [] }, placement)
     assert_no_match(/horizontal|vertical/, inertia.props.to_json)
+
+    post match_resignation_path(@match)
+    follow_redirect!
+    assert_equal @ships, placement[:opponentShips].map(&:stringify_keys)
   end
 
   test "sends back an error for a fleet that breaks the rules" do

@@ -73,6 +73,7 @@ class MatchTest < ActiveSupport::TestCase
     assert player(match, @alice).lost?
     assert player(match, @bob).won?
     assert_equal Time.current, match.reload.finished_at
+    assert match.ended_by_resignation?
     assert_not @alice.in_match?
     assert_not @bob.in_match?
     assert Match.start(@alice, @bob)

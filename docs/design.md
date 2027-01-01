@@ -32,6 +32,8 @@ If the choice isn't obvious, record it in the feature's spec, with the reason.
 - **Buttons:** one `btn-primary` per page or dialog, or one per row in a list, such as "Accept" on each invitation. The others use `btn-outline`.
 - **Header:** a light grey bar (`bg-base-200`), without a line under it. The top right is for the user: their name and "Log out", or "Sign up" and "Log in" for visitors. The button in the corner is the one people use most.
 - **Pop-ups:** a `<dialog>` with daisyUI's `modal` class, opened by the `dialog` Stimulus controller.
+- **Status banner:** the most important message on the match page, in `StatusBanner.vue`. Black when the player has something to do or has won, light grey otherwise. It stays in view while scrolling and keeps its height, so the page doesn't jump.
+- **Motion:** only to draw attention to something that has just changed, with `motion-safe:animate-arrive`. `motion-safe` leaves it out for people who have asked their system for less motion.
 - **Layout:** one centred column. The match page may be wider.
 - **Online status:** a green circle for online and a light grey one for offline. The grey is much lighter than the green, and the circle has a label, so it doesn't rely on colour alone. Put it right before a username, never before a title or a sentence. Use the `users/online_status` partial, or `OnlineStatus.vue` on Vue pages.
 - **Text:** the system font. `text-3xl` for the page title, `text-xl` for section titles, normal size for the rest.
@@ -49,6 +51,8 @@ Show results by shape, not colour, so they work in black and white and for colou
 | Selected | Thick black border |
 | Miss | Small dot |
 | Hit | Black cell with a white cross |
+| Sunk | Black cells with the ship drawn on top, without crosses |
+| Latest shot | A corner mark in each corner of the cell, like a target sight |
 | Your own ship | Grey |
 
 ## Ships
