@@ -56,7 +56,7 @@ class Player < ApplicationRecord
     end
     return false if errors.any?
 
-    InertiaRails.broadcast(match, :shots)
+    InertiaRails.broadcast(match, match.finished_at? ? :result : :shots)
     true
   end
 
@@ -65,8 +65,7 @@ class Player < ApplicationRecord
     match.with_lock do
       next if match.finished_at?
 
-      match.players.each { |player| player.update!(result: player == self ? :lost : :won) }
-      match.update!(finished_at: Time.current)
+      match.finish(winner: opponent, ended_by: :resignation)
     end
     InertiaRails.broadcast(match, :result)
   end
@@ -80,6 +79,7 @@ class Player < ApplicationRecord
         errors.add(:base, "You had already shot at that cell. Choose another one.")
       else
         shot.save!
+        match.finish(winner: self, ended_by: :sunk_fleet) if Fleet.new(opponent.ships).sunk?(shots.reload)
       end
     end
 end

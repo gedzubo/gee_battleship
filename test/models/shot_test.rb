@@ -63,6 +63,28 @@ class ShotTest < ActiveSupport::TestCase
     assert_equal 0, Shot.count
   end
 
+  test "sinking the last ship ends the match, with one signal to the match page" do
+    first, second = start_shooting
+    *cells, last = second.ships.flat_map(&:cells)
+    misses = (1..10).to_a.product((1..10).to_a) - first.ships.flat_map(&:cells)
+    cells.zip(misses) do |cell, miss|
+      assert first.shoot(row: cell[0], column: cell[1])
+      assert second.shoot(row: miss[0], column: miss[1])
+    end
+    assert_nil fresh_match.finished_at
+
+    freeze_time
+    assert_no_broadcasts("inertia:#{@match.to_gid_param}:shots") do
+      assert_broadcasts("inertia:#{@match.to_gid_param}:result", 1) { first.shoot(row: last[0], column: last[1]) }
+    end
+    assert_equal Time.current, fresh_match.finished_at
+    assert fresh_match.ended_by_sunk_fleet?
+    assert first.reload.won?
+    assert second.reload.lost?
+    assert_nil fresh_match.next_shooter
+    assert Match.start(first.user, second.user)
+  end
+
   test "the database refuses a second shot with the same number or at the same cell, and a second first player" do
     first, second = start_shooting
     shot = { match_id: @match.id, player_id: first.id, number: 1, row: 1, column: 1 }

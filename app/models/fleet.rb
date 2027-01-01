@@ -26,6 +26,10 @@ class Fleet
     @ships.select { |ship| (ship.cells - cells).empty? }
   end
 
+  def sunk?(shots)
+    sunk_by(shots).size == @ships.size
+  end
+
   private
     def complete?
       @ships.map { |ship| ship.type.to_s }.sort == SIZES.keys.map(&:to_s).sort

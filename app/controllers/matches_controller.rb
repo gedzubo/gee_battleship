@@ -2,14 +2,18 @@ class MatchesController < InertiaController
   def show
     player = Current.user.players.find_by!(match_id: params[:id])
     opponent = player.opponent.user
+    match = player.match
 
     render inertia: "matches/show", props: {
       id: player.match_id,
       opponent: InertiaRails.live(opponent, :online) { { username: opponent.username, online: opponent.online? } },
-      result: InertiaRails.live(player.match, :result) { player.result },
-      placement: InertiaRails.live(player.match, :placement) { placement(player) },
-      # Shooting starts when the second fleet is locked, so this listens for that too.
-      shooting: InertiaRails.live(streams: [ [ player.match, :placement ], [ player.match, :shots ] ]) { shooting(player) },
+      # Inertia refreshes each live prop at most once a second by default. A page could then show
+      # the result before the shot that caused it, so these don't wait.
+      result: InertiaRails.live(match, :result, throttle: 0) { result(player) },
+      # The end of the match reveals the opponent's fleet, so this listens for that too.
+      placement: InertiaRails.live(streams: [ [ match, :placement ], [ match, :result ] ], throttle: 0) { placement(player) },
+      # Shooting starts when the second fleet is locked, and the last shot ends the match.
+      shooting: InertiaRails.live(streams: [ [ match, :placement ], [ match, :shots ], [ match, :result ] ], throttle: 0) { shooting(player) },
       rows: Grid::ROWS,
       columns: Grid::COLUMNS,
       fleet: Fleet.ship_types
@@ -17,12 +21,18 @@ class MatchesController < InertiaController
   end
 
   private
-    # Never add the opponent's unsunk ships. Anything sent here can be read in the browser.
+    def result(player)
+      { won: player.won?, endedBy: player.match.ended_by } if player.match.finished_at?
+    end
+
+    # Never add the opponent's unsunk ships while the match is open. Anything sent here can be
+    # read in the browser.
     def placement(player)
       {
         ready: player.ready?,
         opponentReady: player.opponent.ready?,
-        ships: positions(player.ships)
+        ships: positions(player.ships),
+        opponentShips: player.match.finished_at? ? positions(player.opponent.ships) : []
       }
     end
 

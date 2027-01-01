@@ -9,6 +9,15 @@ export type Cell = { row: number; column: number }
 // A cell that was shot at. Only Rails knows whether it hit.
 export type Shot = Cell & { hit: boolean }
 
+// Everything both players know about the shooting. The opponent's ships are only known once sunk.
+export type Shooting = {
+  yourTurn: boolean
+  yourShots: Shot[]
+  opponentShots: Shot[]
+  sunkByYou: PlacedShip[]
+  sunkByOpponent: PlacedShip[]
+}
+
 // A kind of ship, as Rails describes it.
 export type ShipType = { type: string; name: string; size: number }
 

@@ -3,26 +3,25 @@ import { Head, router } from '@inertiajs/vue3'
 import { computed, ref, useTemplateRef } from 'vue'
 import FleetPlacement from '~/components/FleetPlacement.vue'
 import GameGrid from '~/components/GameGrid.vue'
+import MatchGrids from '~/components/MatchGrids.vue'
 import OnlineStatus from '~/components/OnlineStatus.vue'
-import ShootingGrids from '~/components/ShootingGrids.vue'
-import type { Cell, PlacedShip, ShipType, Shot } from '~/lib/fleet'
+import type { Cell, PlacedShip, Shooting, ShipType } from '~/lib/fleet'
 
 // Rails sends these props from MatchesController. It keeps `opponent`, `result`,
 // `placement` and `shooting` up to date.
 const props = defineProps<{
   id: number
   opponent: { username: string; online: boolean }
-  result: 'won' | 'lost' | null
-  // `ships` is empty until the player is ready. The opponent's ships are never sent.
-  placement: { ready: boolean; opponentReady: boolean; ships: PlacedShip[] }
+  result: { won: boolean; endedBy: 'resignation' | 'sunk_fleet' } | null
+  // `ships` is empty until the player is ready, and `opponentShips` until the match is over.
+  placement: {
+    ready: boolean
+    opponentReady: boolean
+    ships: PlacedShip[]
+    opponentShips: PlacedShip[]
+  }
   // Null until both fleets are locked.
-  shooting: {
-    yourTurn: boolean
-    yourShots: Shot[]
-    opponentShots: Shot[]
-    sunkByYou: PlacedShip[]
-    sunkByOpponent: PlacedShip[]
-  } | null
+  shooting: Shooting | null
   rows: string[]
   columns: number[]
   fleet: ShipType[]
@@ -38,6 +37,17 @@ const pending = ref<Cell | null>(null)
 const shotError = ref<string | null>(null)
 
 const canShoot = computed(() => !props.result && !!props.shooting?.yourTurn && !pending.value)
+
+const outcome = computed(() => {
+  if (!props.result) return null
+
+  const { won, endedBy } = props.result
+  const { username } = props.opponent
+  if (endedBy === 'sunk_fleet') {
+    return won ? `You sank ${username}'s fleet. You won.` : `${username} sank your fleet. You lost.`
+  }
+  return won ? `${username} resigned. You won.` : `You resigned. ${username} won.`
+})
 
 const progress = computed(() => {
   const { ready, opponentReady } = props.placement
@@ -124,8 +134,7 @@ function resign() {
 
   <div role="status">
     <div v-if="result" class="mt-6 alert">
-      <span v-if="result === 'won'">{{ opponent.username }} resigned. You won.</span>
-      <span v-else>You resigned. {{ opponent.username }} won.</span>
+      <span>{{ outcome }}</span>
       <a href="/" class="btn ml-auto btn-primary">Back to lobby</a>
     </div>
     <p v-else class="mt-4">{{ progress }}</p>
@@ -148,19 +157,18 @@ function resign() {
     class="mt-6"
     @ready="getReady"
   />
-  <ShootingGrids
-    v-else-if="shooting"
+  <MatchGrids
+    v-else-if="shooting || result"
     :rows="rows"
     :columns="columns"
     :fleet="fleet"
     :ships="placement.ships"
-    :your-shots="shooting.yourShots"
-    :opponent-shots="shooting.opponentShots"
-    :sunk-by-you="shooting.sunkByYou"
-    :sunk-by-opponent="shooting.sunkByOpponent"
+    :opponent-ships="placement.opponentShips"
+    :shooting="shooting"
     :opponent="opponent.username"
     :can-shoot="canShoot"
     :pending="pending"
+    :is-over="!!result"
     class="mt-6"
     @shoot="shoot"
   />

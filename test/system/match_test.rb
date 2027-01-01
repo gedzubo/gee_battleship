@@ -224,6 +224,25 @@ class MatchSystemTest < ApplicationSystemTestCase
     assert_selector "[aria-label=\"Bob's grid\"] [aria-label='I1, Destroyer, sunk']"
     assert_text "Ships left: 4 of 5", count: 1
     using_session("bob") { assert_selector "[aria-label='Your grid'] [aria-label='I2, Destroyer, sunk']" }
+
+    # Everything up to the last cell of Bob's fleet, without the browser.
+    alice, bob = [ :alice, :bob ].map { |name| Player.find_by!(match:, user: users(name)) }
+    remaining = bob.ships.flat_map(&:cells) - alice.shots.map(&:cell)
+    misses = (1..10).map { |column| [ 10, column ] } + (1..10).map { |column| [ 8, column ] } - bob.shots.map(&:cell)
+    remaining.zip(misses).each_with_index do |(cell, miss), index|
+      Player.find(bob.id).shoot(row: miss[0], column: miss[1])
+      Player.find(alice.id).shoot(row: cell[0], column: cell[1]) unless index == remaining.size - 1
+    end
+    last_row, last_column = remaining.last
+    assert_text "Your turn."
+    using_session("bob") { assert_no_selector "[aria-label=\"Alice's grid\"] [aria-label*='Carrier']" }
+    within("[aria-label=\"Bob's grid\"]") { find("[data-cell='#{last_row}-#{last_column}']").click }
+
+    assert_text "You sank Bob's fleet. You won."
+    using_session "bob" do
+      assert_text "Alice sank your fleet. You lost."
+      assert_selector "[aria-label=\"Alice's grid\"] [aria-label='C1, Battleship']"
+    end
   end
 
   private

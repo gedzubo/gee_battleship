@@ -18,7 +18,7 @@ function mountMatch(props = {}) {
       id: 7,
       opponent: { username: 'Bob', online: true },
       result: null,
-      placement: { ready: false, opponentReady: false, ships: [] },
+      placement: { ready: false, opponentReady: false, ships: [], opponentShips: [] },
       shooting: null,
       rows: ['A', 'B'],
       columns: [1, 2],
@@ -49,9 +49,11 @@ test('asks before resigning', async () => {
 })
 
 test.each([
-  ['won', 'Bob resigned. You won.'],
-  ['lost', 'You resigned. Bob won.'],
-])('shows the result when you %s', (result, text) => {
+  [{ won: true, endedBy: 'resignation' }, 'Bob resigned. You won.'],
+  [{ won: false, endedBy: 'resignation' }, 'You resigned. Bob won.'],
+  [{ won: true, endedBy: 'sunk_fleet' }, "You sank Bob's fleet. You won."],
+  [{ won: false, endedBy: 'sunk_fleet' }, 'Bob sank your fleet. You lost.'],
+])('shows the result %j', (result, text) => {
   const page = mountMatch({ result })
 
   expect(page.get('[role="status"]').text()).toContain(text)
@@ -63,7 +65,7 @@ test('has ships to place only while the match is open', async () => {
   const page = mountMatch()
   expect(page.text()).toContain('Your ships')
 
-  await page.setProps({ result: 'won' })
+  await page.setProps({ result: { won: true, endedBy: 'resignation' } })
   expect(page.text()).not.toContain('Your ships')
 })
 
@@ -72,7 +74,7 @@ test.each([
   [false, true, 'Bob is ready and waiting for you.'],
   [true, false, 'Your fleet is locked. Waiting for Bob to get ready.'],
 ])('says who is ready: you %s, opponent %s', (ready, opponentReady, text) => {
-  const page = mountMatch({ placement: { ready, opponentReady, ships: [] } })
+  const page = mountMatch({ placement: { ready, opponentReady, ships: [], opponentShips: [] } })
 
   expect(page.get('[role="status"]').text()).toBe(text)
   expect(page.get('[aria-label="Opponent"]').text().includes('Ready')).toBe(opponentReady)
@@ -95,7 +97,8 @@ test('sends the fleet, and shows why it was refused', async () => {
 })
 
 const noShots = { yourShots: [], opponentShots: [], sunkByYou: [], sunkByOpponent: [] }
-const locked = { ready: true, opponentReady: true, ships: [] }
+const ownShips = [{ type: 'destroyer', row: 2, column: 1, direction: 'horizontal' }]
+const locked = { ready: true, opponentReady: true, ships: ownShips, opponentShips: [] }
 
 test('shoots at a cell, and waits for the answer before shooting again', async () => {
   const shooting = { ...noShots, yourTurn: true }
@@ -120,7 +123,7 @@ test('shoots at a cell, and waits for the answer before shooting again', async (
 
 test.each([
   ['the opponent has the turn', { yourTurn: false }, null],
-  ['the match is over', { yourTurn: true }, 'won'],
+  ['the match is over', { yourTurn: true }, { won: true, endedBy: 'sunk_fleet' }],
 ])('does not shoot when %s', async (_, turn, result) => {
   const shooting = { ...noShots, ...turn }
   const page = mountMatch({ placement: locked, shooting, result })
@@ -134,13 +137,13 @@ test('shows the shots on both grids', () => {
     ...noShots,
     yourTurn: false,
     yourShots: [{ row: 1, column: 2, hit: true }],
-    opponentShots: [{ row: 2, column: 2, hit: false }],
+    opponentShots: [{ row: 1, column: 2, hit: false }],
   }
   const page = mountMatch({ placement: locked, shooting })
 
   expect(page.get('[role="status"]').text()).toBe('Waiting for Bob to shoot.')
   expect(page.find('[aria-label="Bob\'s grid"] [aria-label="A2, hit"]').exists()).toBe(true)
-  expect(page.find('[aria-label="Your grid"] [aria-label="B2, miss"]').exists()).toBe(true)
+  expect(page.find('[aria-label="Your grid"] [aria-label="A2, miss"]').exists()).toBe(true)
 })
 
 test("draws a sunk ship on the opponent's grid, and crosses it off the list", () => {
@@ -161,4 +164,16 @@ test("draws a sunk ship on the opponent's grid, and crosses it off the list", ()
   const lists = page.findAll('[data-test="left-destroyer"]')
   expect(lists.map((ship) => ship.text())).toEqual(['Destroyer (2), sunk', 'Destroyer (2)'])
   expect(page.text()).toContain('Ships left: 0 of 1')
+})
+
+test('reveals a fleet that was locked before the match ended during placement', () => {
+  const opponentShips = [{ type: 'destroyer', row: 1, column: 1, direction: 'horizontal' }]
+  const page = mountMatch({
+    placement: { ready: false, opponentReady: true, ships: [], opponentShips },
+    result: { won: false, endedBy: 'resignation' },
+  })
+
+  const grid = page.get('[aria-label="Bob\'s grid"]')
+  expect(grid.find('[data-test="placed-destroyer"]').exists()).toBe(true)
+  expect(page.find('[aria-label="Your grid"]').exists()).toBe(false)
 })
